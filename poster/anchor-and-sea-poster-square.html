@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0b3a5c;
+    --primary:#0b3a53;
+    --teal:#0e9cbc;
+    --teal-dark:#087e8b;
+    --coral:#f28c6b;
+    --gold:#b8913f;
+    --gold-light:#d4ae5c;
+    --text:#535266;
+    --light:#f3f3f3;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1080px;height:1080px;font-family:'Inter',sans-serif;color:var(--text);background:#fff;overflow:hidden}
+  .poster{width:1080px;height:1080px;display:flex;flex-direction:column}
+
+  /* header, same as the website header */
+  .header{height:116px;display:flex;align-items:center;justify-content:center;background:#fff;border-bottom:1px solid #e6e8ec}
+  .logo{display:inline-flex;align-items:center;gap:22px}
+  .logo svg{width:84px;height:84px;display:block}
+  .logo__text{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .logo__name{font-family:'Syne',sans-serif;font-weight:700;letter-spacing:.06em;color:var(--navy);font-size:40px;line-height:1}
+  .logo__amp{color:var(--teal)}
+  .logo__tag{display:flex;align-items:center;gap:14px;font-weight:600;letter-spacing:.26em;color:var(--gold);font-size:17px;line-height:1}
+  .logo__tag::before,.logo__tag::after{content:"";width:28px;height:2px;background:currentColor}
+  .ring{fill:var(--navy)} .wave{fill:none;stroke:var(--teal);stroke-width:2.4;stroke-linecap:round;opacity:.9}
+  .anchor{stroke:#fff}
+  .inverse .ring{fill:var(--teal)} .inverse .wave{stroke:#fff;opacity:.5}
+
+  /* hero, photo with navy overlay */
+  .hero{position:relative;height:500px;background:url(caribbean.jpg) 62% 60%/cover;color:#fff;padding:44px 60px 0}
+  .hero::before{content:"";position:absolute;inset:0;
+     background:linear-gradient(90deg,rgba(7,30,48,.88) 0%,rgba(7,30,48,.62) 48%,rgba(7,30,48,.08) 85%)}
+  .hero > *{position:relative}
+  .eyebrow{font-weight:600;letter-spacing:.2em;font-size:19px;text-transform:uppercase}
+  .hero h1{font-family:'Syne',sans-serif;font-weight:600;font-size:64px;line-height:1.08;margin-top:16px;max-width:900px}
+  .hero p{font-size:22px;line-height:1.45;margin-top:18px;max-width:560px;color:#eef4f7}
+  .btns{display:flex;gap:18px;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:22px;padding:16px 28px;border-radius:8px}
+  .btn--coral{background:var(--coral);color:#fff}
+  .btn--ghost{border:2px solid #fff;color:#fff}
+
+  /* reasons row, white like the site */
+  .reasons{flex:1;padding-top:6px!important;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:0 52px;align-content:center;background:#fff}
+  .reason{text-align:center}
+  .reason__icon{width:54px;height:54px;border-radius:50%;background:rgba(14,156,188,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+  .reason__icon svg{width:34px;height:34px;fill:none;stroke:var(--teal-dark);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .reason h3{font-family:'Syne',sans-serif;font-weight:700;color:var(--primary);font-size:24px}
+  .reason p{display:none;font-size:18px;line-height:1.45;margin-top:6px}
+
+  /* contact bar */
+  .contact{background:var(--primary);color:#fff;height:300px;padding:0 48px 0 44px;display:flex;align-items:center;justify-content:space-between}
+  .who{display:flex;align-items:center;gap:24px}
+  .photo{width:160px;height:160px;border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 0 0 4px var(--teal);flex:none}
+  .who .label{font-weight:600;letter-spacing:.22em;font-size:15px;color:var(--gold-light);text-transform:uppercase}
+  .who .name{font-family:'Syne',sans-serif;font-weight:700;font-size:36px;margin:6px 0 4px;white-space:nowrap}
+  .who .role{font-size:18px;color:#cfdde6}
+  .lines{text-align:right;flex:none}
+  .phone{white-space:nowrap;font-weight:700;font-size:48px;letter-spacing:.01em}
+  .email{font-size:22px;margin-top:6px;color:#e7eff4}
+  .links{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:12px}
+  .web{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:.08em;color:#fff;background:var(--teal);padding:8px 16px;border-radius:6px}
+  .yt{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:22px;color:#fff}
+  .yt svg{width:40px;height:28px}
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="31" class="ring"/>
+        <path class="wave" d="M8 44c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 8-3 4 3 8 3"/>
+        <g class="anchor" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="32" cy="15" r="4"/><path d="M32 19v26"/><path d="M24 25h16"/>
+          <path d="M17 34c0 7.5 6.7 12.5 15 12.5S47 41.5 47 34"/>
+          <path d="M17 34l-3 3M17 34l3.6 1.6M47 34l3 3M47 34l-3.6 1.6"/>
+        </g>
+      </svg>
+      <div class="logo__text">
+        <div class="logo__name">ANCHOR <span class="logo__amp">&amp;</span> SEA</div>
+        <div class="logo__tag">BY DREAM VACATIONS</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow">Anderson, SC &nbsp;·&nbsp; Serving the Southeast</div>
+    <h1>You Pick the Place.<br>I'll Handle the Rest.</h1>
+    <p>Cruises, all-inclusive resorts, family vacations and group trips, planned personally from first idea to trip home.</p>
+    <div class="btns">
+      <span class="btn btn--coral">Let's Plan Your Trip &nbsp;→</span>
+    </div>
+  </div>
+
+  <div class="reasons">
+    <div class="reason">
+      <div class="reason__icon"><svg viewBox="0 0 24 24"><path d="M3 15h18l-2.5 5h-13z"/><path d="M6 15V10h12v5"/><path d="M9 10V6h6v4"/><path d="M12 3v3"/></svg></div>
+      <h3>Trip Planning</h3>
+      <p>Recommendations built around your budget and style.</p>
+    </div>
+    <div class="reason">
+      <div class="reason__icon"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div>
+      <h3>Travel Deals</h3>
+      <p>Featured offers, perks and price drops, found for you.</p>
+    </div>
+    <div class="reason">
+      <div class="reason__icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c3 .1 5.5 2 5.5 5.3"/></svg></div>
+      <h3>Expert Support</h3>
+      <p>A real person in your corner, before and during your trip.</p>
+    </div>
+  </div>
+
+  <div class="contact">
+    <div class="who">
+      <img class="photo" src="mark-headshot.jpg" alt="Mark Levesque">
+      <div>
+        <div class="label">Your Travel Advisor</div>
+        <div class="name">Mark Levesque</div>
+        <div class="role">Dream Vacations franchise owner</div>
+      </div>
+    </div>
+    <div class="lines">
+      <div class="phone">864-705-5150</div>
+      <div class="email">mlevesque@dreamvacations.com</div>
+      <div class="links">
+        <div class="web">ANCHORANDSEA.COM</div>
+        <div class="yt"><svg viewBox="0 0 40 28"><rect width="40" height="28" rx="7" fill="#ff0000"/><path d="M16 8l11 6-11 6z" fill="#fff"/></svg>youtube.com/@anchorandsea</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
