@@ -54,14 +54,14 @@
   .reason p{font-size:18px;line-height:1.45;margin-top:6px}
 
   /* contact bar */
-  .contact{background:var(--primary);color:#fff;height:262px;padding:0 56px;display:flex;align-items:center;justify-content:space-between}
-  .who{display:flex;align-items:center;gap:22px}
-  .who svg{width:96px;height:96px}
+  .contact{background:var(--primary);color:#fff;height:262px;padding:0 48px 0 44px;display:flex;align-items:center;justify-content:space-between}
+  .who{display:flex;align-items:center;gap:24px}
+  .photo{width:160px;height:160px;border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 0 0 4px var(--teal);flex:none}
   .who .label{font-weight:600;letter-spacing:.22em;font-size:15px;color:var(--gold-light);text-transform:uppercase}
-  .who .name{font-family:'Syne',sans-serif;font-weight:700;font-size:40px;margin:6px 0 4px}
+  .who .name{font-family:'Syne',sans-serif;font-weight:700;font-size:36px;margin:6px 0 4px;white-space:nowrap}
   .who .role{font-size:18px;color:#cfdde6}
-  .lines{text-align:right}
-  .phone{font-weight:700;font-size:52px;letter-spacing:.01em}
+  .lines{text-align:right;flex:none}
+  .phone{white-space:nowrap;font-weight:700;font-size:48px;letter-spacing:.01em}
   .email{font-size:22px;margin-top:6px;color:#e7eff4}
   .links{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:12px}
   .web{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:.08em;color:#fff;background:var(--teal);padding:8px 16px;border-radius:6px}
@@ -119,19 +119,11 @@
 
   <div class="contact">
     <div class="who">
-      <svg viewBox="0 0 64 64" class="inverse">
-        <circle cx="32" cy="32" r="31" class="ring"/>
-        <path class="wave" d="M8 44c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3 4-3 8-3 4 3 8 3"/>
-        <g class="anchor" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="32" cy="15" r="4"/><path d="M32 19v26"/><path d="M24 25h16"/>
-          <path d="M17 34c0 7.5 6.7 12.5 15 12.5S47 41.5 47 34"/>
-          <path d="M17 34l-3 3M17 34l3.6 1.6M47 34l3 3M47 34l-3.6 1.6"/>
-        </g>
-      </svg>
+      <img class="photo" src="mark-headshot.jpg" alt="Mark Levesque">
       <div>
         <div class="label">Your Travel Advisor</div>
         <div class="name">Mark Levesque</div>
-        <div class="role">Independently owned Dream Vacations franchise</div>
+        <div class="role">Dream Vacations franchise owner</div>
       </div>
     </div>
     <div class="lines">
