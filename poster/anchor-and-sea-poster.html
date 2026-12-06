@@ -33,7 +33,7 @@
   .inverse .ring{fill:var(--teal)} .inverse .wave{stroke:#fff;opacity:.5}
 
   /* hero, photo with navy overlay */
-  .hero{position:relative;height:730px;background:url(caribbean.jpg) 62% center/cover;color:#fff;padding:64px 64px 0}
+  .hero{position:relative;height:712px;background:url(caribbean.jpg) 62% center/cover;color:#fff;padding:64px 64px 0}
   .hero::before{content:"";position:absolute;inset:0;
      background:linear-gradient(90deg,rgba(7,30,48,.88) 0%,rgba(7,30,48,.62) 48%,rgba(7,30,48,.08) 85%)}
   .hero > *{position:relative}
@@ -54,7 +54,7 @@
   .reason p{font-size:18px;line-height:1.45;margin-top:6px}
 
   /* contact bar */
-  .contact{background:var(--primary);color:#fff;height:228px;padding:0 56px;display:flex;align-items:center;justify-content:space-between}
+  .contact{background:var(--primary);color:#fff;height:262px;padding:0 56px;display:flex;align-items:center;justify-content:space-between}
   .who{display:flex;align-items:center;gap:22px}
   .who svg{width:96px;height:96px}
   .who .label{font-weight:600;letter-spacing:.22em;font-size:15px;color:var(--gold-light);text-transform:uppercase}
@@ -63,7 +63,10 @@
   .lines{text-align:right}
   .phone{font-weight:700;font-size:52px;letter-spacing:.01em}
   .email{font-size:22px;margin-top:6px;color:#e7eff4}
-  .web{display:inline-block;margin-top:12px;font-weight:700;font-size:22px;letter-spacing:.08em;color:#fff;background:var(--teal);padding:8px 16px;border-radius:6px}
+  .links{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:12px}
+  .web{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:.08em;color:#fff;background:var(--teal);padding:8px 16px;border-radius:6px}
+  .yt{display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:22px;color:#fff}
+  .yt svg{width:40px;height:28px}
 </style>
 </head>
 <body>
@@ -134,7 +137,10 @@
     <div class="lines">
       <div class="phone">864-705-5150</div>
       <div class="email">mlevesque@dreamvacations.com</div>
-      <div class="web">ANCHORANDSEA.COM</div>
+      <div class="links">
+        <div class="web">ANCHORANDSEA.COM</div>
+        <div class="yt"><svg viewBox="0 0 40 28"><rect width="40" height="28" rx="7" fill="#ff0000"/><path d="M16 8l11 6-11 6z" fill="#fff"/></svg>youtube.com/@anchorandsea</div>
+      </div>
     </div>
   </div>
 
