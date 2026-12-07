@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools I Use</title>
+<meta name="claude:search" content="A Tools I Use page for an AI and cybersecurity website, listing recommended software for AI creation, online security, business growth, websites and training. Visitors filter the list by clicking layers of a stacked toolkit graphic or by searching. It has a black, white and mint design, an affiliate disclosure and a section on how tools are vetted. Also known as a resources page, recommended tools or affiliate tool list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-professional: a security expert's honest kit list
+   IDEA a field kit inventory: the stack of tools layered like a tech stack
+   PICTURE stacked slabs, one per category, sized by tool count; click a slab to filter
+   COLOUR white and black, one mint field #b8f5d0; night black with mint as ink
+   TYPE Space Grotesk 700 display + Inter text
+   LAYOUT laptop: title and disclosure left, mint stack field right; list below. phone: title, stack, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#0b0b0b,#f1f1f1);--mute:light-dark(#4a4a4a,#b4b4b4);--rule:light-dark(#e2e2e2,#262626);--mint:#b8f5d0;--field:light-dark(#b8f5d0,#111412);--slab:light-dark(#0b0b0b,#b8f5d0);--slabInk:light-dark(#ffffff,#0a0a0a);--panel:light-dark(#f4f4f4,#151515)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);text-wrap:balance}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:16px max(5vw,16px);border-bottom:1px solid var(--rule)}
+.logo{font:700 20px/1 "Space Grotesk",sans-serif;text-decoration:none;letter-spacing:-.02em}
+.logo b{background:var(--mint);color:#0a0a0a;padding:2px 6px;margin-left:2px}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0;padding:0}
+nav ul a{text-decoration:none;color:var(--mute)}
+nav ul a[aria-current]{color:var(--ink);font-weight:600}
+.draft{background:#fff3c4;color:#3a2e00;font-size:14px;padding:8px max(5vw,16px)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hero .copy{padding:clamp(28px,4vw,64px) clamp(16px,4vw,56px) clamp(28px,4vw,64px) max(5vw,16px);display:flex;flex-direction:column;gap:20px;justify-content:center}
+.lede{font-size:17px;color:var(--mute);max-width:34em;margin:0}
+.disclose{border-left:3px solid var(--ink);padding:4px 0 4px 14px;font-size:15px;max-width:36em;margin:0}
+.field{background:var(--field);padding:clamp(24px,4vw,56px) max(5vw,16px) clamp(24px,4vw,56px) clamp(16px,4vw,56px);display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.field p{margin:0 0 6px;font-size:14px;color:light-dark(#0b3b22,#b8f5d0)}
+.slab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-inline:auto;min-height:56px;padding:0 18px;border:0;border-radius:4px;background:var(--slab);color:var(--slabInk);font:600 16px/1.2 Inter,sans-serif;cursor:pointer;text-align:left;box-shadow:0 6px 0 light-dark(#3a3a3a,#5f8f74);transition:transform .2s ease}
+.slab span:last-child{font-family:"Space Grotesk",sans-serif;font-size:22px;white-space:nowrap}
+.slab:hover{transform:translateY(-3px)}
+.slab[aria-pressed=true]{background:#ffffff;color:#0a0a0a;outline:3px solid #0a0a0a;box-shadow:0 6px 0 #0a0a0a}
+:root[data-theme=dark] .slab[aria-pressed=true]{outline-color:var(--mint)}
+.slab:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.tools-head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.search{min-height:44px;width:min(100%,280px);padding:0 14px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);font:16px Inter,sans-serif}
+.list{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.2fr) auto;gap:8px 28px;align-items:center;padding:20px 0;border-bottom:1px solid var(--rule)}
+.row h3{font-size:22px}
+.cat{font-size:13px;color:var(--mute);margin-top:4px}
+.row p{margin:0}
+.for{font-size:15px;color:var(--mute)}
+.for b{color:var(--ink);font-weight:600;display:block;font-size:13px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:6px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;white-space:nowrap}
+.go:hover{background:var(--mint);color:#0a0a0a}
+.empty{padding:32px 0;color:var(--mute)}
+.count{font-size:14px;color:var(--mute);margin:12px 0 0}
+.how{background:var(--panel)}
+.how .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px 56px}
+.how ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:24px 32px}
+.how li{border-top:2px solid var(--ink);padding-top:12px}
+.how li strong{display:block;font-family:"Space Grotesk",sans-serif;font-size:19px;margin-bottom:4px}
+.how li span{color:var(--mute);font-size:15px}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+footer p{margin:0 0 8px}
+@media(max-width:900px){.row{grid-template-columns:minmax(0,1fr) auto}.row .desc,.row .for{grid-column:1/-1}.row .go{grid-column:2;grid-row:1}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .copy{padding-right:max(5vw,16px)}.how .wrap,footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.slab{transition:none}.slab:hover{transform:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="logo" href="/">binary<b>maverick</b></a>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/blog">Articles</a></li>
+    <li><a href="/tools" aria-current="page">Tools</a></li>
+    <li><a href="/about">About</a></li>
+  </ul>
+</nav>
+<!-- DELETE THIS DRAFT NOTE before going live -->
+<div class="draft">Draft: the Visit buttons go to each vendor's home page. Swap in your affiliate links in the TOOLS list at the bottom of this file, and remove any tool you don't actually use.</div>
+
+<header class="hero">
+  <div class="copy">
+    <h1>The tools I use and recommend</h1>
+    <p class="lede">I've spent my career in IT and OT security, and I use AI every chance I get. This is the short list of software I'd hand a friend for creating with AI, staying safe online, growing a business and building skills.</p>
+    <p class="disclose"><strong>Affiliate disclosure:</strong> some links on this page are affiliate links. If you buy through them I may earn a commission, at no extra cost to you. It never changes what I recommend.</p>
+  </div>
+  <div class="field" aria-label="Toolkit by category">
+    <p>The stack: click a layer to filter</p>
+    <div id="stack"></div>
+  </div>
+</header>
+
+<main class="band" id="tools">
+  <div class="wrap">
+    <div class="tools-head">
+      <h2 id="listTitle">All tools</h2>
+      <label><span style="position:absolute;left:-9999px">Search tools</span><input id="q" class="search" type="search" placeholder="Search tools"></label>
+    </div>
+    <div class="filters" id="chips" role="group" aria-label="Filter by category"></div>
+    <p class="count" id="count"></p>
+    <div class="list" id="list" style="margin-top:16px"></div>
+  </div>
+</main>
+
+<section class="band how" id="vetting">
+  <div class="wrap">
+    <div>
+      <h2>How a tool earns a spot here</h2>
+      <p class="lede" style="margin-top:14px">I look at software the way I'd look at anything that touches a network: what it does with your data comes before what it promises.</p>
+    </div>
+    <ol>
+      <li><strong>Your data stays yours</strong><span>Clear privacy terms, and an opt-out when customer content is used to train AI models.</span></li>
+      <li><strong>Strong sign-in</strong><span>Multi-factor authentication at the least; passkeys or SSO for business plans.</span></li>
+      <li><strong>Worth the price</strong><span>A free plan or trial so you can test it before paying, and pricing that's easy to understand.</span></li>
+      <li><strong>Easy to leave</strong><span>You can export your work and cancel without a phone call.</span></li>
+    </ol>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div>
+      <p><strong style="color:var(--ink)">Binary Maverick</strong>: practical AI and security for people who build things.</p>
+      <p>Affiliate disclosure: Binary Maverick participates in affiliate programs and may earn a commission on purchases made through links on this site. Recommendations are my own and are not sponsored by or affiliated with my employer.</p>
+    </div>
+    <div>
+      <p><a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/contact">Contact</a></p>
+      <p>© <span id="yr"></span> Binary Maverick</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  /* Replace each url with your affiliate link. Remove tools you don't use. */
+  const CATS = [
+    {id:'ai', name:'AI creation'},
+    {id:'sec', name:'Online security'},
+    {id:'biz', name:'Business growth'},
+    {id:'web', name:'Websites'},
+    {id:'learn', name:'Skills and certs'}
+  ];
+  const TOOLS = [
+    {n:'ElevenLabs', c:'ai', d:'Realistic AI voiceovers, narration and voice cloning in dozens of languages.', f:'Podcasters, video creators, course builders', url:'https://elevenlabs.io'},
+    {n:'HeyGen', c:'ai', d:'AI avatar videos and translation, so you can make a talking-head video without a camera.', f:'Sales outreach, training videos, social clips', url:'https://www.heygen.com'},
+    {n:'Descript', c:'ai', d:'Edit audio and video by editing the transcript; removes filler words in one click.', f:'Podcasts, webinars, screen recordings', url:'https://www.descript.com'},
+    {n:'Gamma', c:'ai', d:'Turns an outline or a prompt into a polished slide deck, document or web page.', f:'Pitches, proposals, quick presentations', url:'https://gamma.app'},
+    {n:'1Password', c:'sec', d:'Password manager with passkeys, secure sharing and breach alerts, for families and teams.', f:'Everyone, and the first tool I recommend', url:'https://1password.com'},
+    {n:'NordVPN', c:'sec', d:'Encrypts your traffic on hotel, airport and coffee-shop Wi-Fi; includes threat protection.', f:'Travelers and remote workers', url:'https://nordvpn.com'},
+    {n:'Proton', c:'sec', d:'Encrypted email, VPN, calendar, drive and password manager from one privacy-first company.', f:'Anyone leaving ad-supported email', url:'https://proton.me'},
+    {n:'Aura', c:'sec', d:'Identity theft protection with credit monitoring, dark-web alerts and fraud insurance.', f:'Families and people over 50', url:'https://www.aura.com'},
+    {n:'HubSpot', c:'biz', d:'Free CRM with email, forms and pipeline tracking that grows into full marketing automation.', f:'Small businesses and side businesses', url:'https://www.hubspot.com'},
+    {n:'Semrush', c:'biz', d:'Keyword research, competitor analysis and site audits to grow search traffic.', f:'Bloggers and marketers', url:'https://www.semrush.com'},
+    {n:'Beehiiv', c:'biz', d:'Newsletter platform with growth tools, a referral program and built-in monetization.', f:'Creators building an email list', url:'https://www.beehiiv.com'},
+    {n:'monday.com', c:'biz', d:'Visual boards for projects, sales pipelines and team workflows, with automations.', f:'Small teams juggling many projects', url:'https://monday.com'},
+    {n:'Hostinger', c:'web', d:'Affordable hosting with a website builder, free domain and SSL; good for a first site.', f:'First websites and WordPress blogs', url:'https://www.hostinger.com'},
+    {n:'Cloudways', c:'web', d:'Managed cloud hosting on major cloud providers, without managing servers yourself.', f:'Growing sites that need speed', url:'https://www.cloudways.com'},
+    {n:'Coursera', c:'learn', d:'Professional certificates from Google, IBM and universities, including cybersecurity and AI.', f:'Career changers and upskilling', url:'https://www.coursera.org'},
+    {n:'Pluralsight', c:'learn', d:'Hands-on tech courses and skill assessments for cloud, security and software.', f:'IT professionals and teams', url:'https://www.pluralsight.com'},
+    {n:'ACI Learning', c:'learn', d:'Video training for CompTIA, CISSP and other IT and cybersecurity certifications.', f:'Anyone studying for a security cert', url:'https://www.acilearning.com'}
+  ];
+
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const catName = id => (CATS.find(c => c.id === id) || {}).name || '';
+  const state = {cat:'all', q:''};
+  const stack = document.getElementById('stack');
+  const chips = document.getElementById('chips');
+  const list = document.getElementById('list');
+  const q = document.getElementById('q');
+
+  const counts = CATS.map(c => ({...c, k: TOOLS.filter(t => t.c === c.id).length}));
+  const max = Math.max(...counts.map(c => c.k));
+  /* Narrowest layer on top, like a stack */
+  const ordered = [...counts].sort((a, b) => a.k - b.k);
+  stack.style.display = 'grid';
+  stack.style.gap = '14px';
+  stack.innerHTML = ordered.map(c =>
+    `<button class="slab" data-cat="${c.id}" aria-pressed="false" style="width:${60 + 40 * c.k / max}%"><span>${esc(c.name)}</span><span>${c.k}</span></button>`
+  ).join('');
+
+  chips.innerHTML = [{id:'all', name:'All'}, ...CATS].map(c =>
+    `<button class="chip" data-cat="${c.id}" aria-pressed="false">${esc(c.name)}</button>`
+  ).join('');
+
+  function render() {
+    const term = state.q.trim().toLowerCase();
+    const rows = TOOLS.filter(t =>
+      (state.cat === 'all' || t.c === state.cat) &&
+      (!term || (t.n + ' ' + t.d + ' ' + t.f + ' ' + catName(t.c)).toLowerCase().includes(term))
+    );
+    list.innerHTML = rows.length ? rows.map(t => `
+      <article class="row">
+        <div><h3>${esc(t.n)}</h3><div class="cat">${esc(catName(t.c))}</div></div>
+        <p class="desc">${esc(t.d)}</p>
+        <p class="for"><b>Best for</b>${esc(t.f)}</p>
+        <a class="go" href="${esc(t.url)}" target="_blank" rel="sponsored noopener">Visit ${esc(t.n)}</a>
+      </article>`).join('')
+      : '<p class="empty">No tools match that search. Try another word, or clear the filter.</p>';
+    document.getElementById('listTitle').textContent = state.cat === 'all' ? 'All tools' : catName(state.cat);
+    document.getElementById('count').textContent = rows.length + (rows.length === 1 ? ' tool' : ' tools');
+    for (const b of document.querySelectorAll('[data-cat]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat));
+    }
+    try { localStorage.setItem('bm-tools-cat', state.cat); } catch (e) {}
+  }
+
+  function pick(cat, scroll) {
+    state.cat = (cat === state.cat && cat !== 'all') ? 'all' : cat;
+    render();
+    if (scroll) document.getElementById('tools').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }
+
+  stack.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) pick(b.dataset.cat, true); });
+  chips.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) pick(b.dataset.cat, false); });
+  q.addEventListener('input', () => { state.q = q.value; render(); });
+
+  try { const saved = localStorage.getItem('bm-tools-cat'); if (saved && (saved === 'all' || CATS.some(c => c.id === saved))) state.cat = saved; } catch (e) {}
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  render();
+}
+</script>
+</body>
+</html>
