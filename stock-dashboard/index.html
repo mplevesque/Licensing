@@ -129,13 +129,15 @@ textarea{font:16px/1.5 "Schibsted Grotesk",sans-serif;width:100%;min-height:150p
 </div></section>
 
 <section class="band" id="perf"><div class="wrap">
-  <h2 id="pTitle">Your returns vs the S&amp;P 500</h2>
-  <p class="small">Add one row per statement: the date, your total value, money you added since the last row (negative if you took money out), and the S&amp;P 500 level that day from any finance site. Your return leaves out deposits and withdrawals.</p>
-  <div class="key"><span><i style="background:var(--em)"></i>Your portfolio</span><span><i style="background:var(--ink)"></i>S&amp;P 500</span></div>
+  <h2 id="pTitle">Your returns vs the benchmarks</h2>
+  <p class="small">Add one row per statement: the date, your total value, money you added since the last row (negative if you took money out), the S&amp;P 500 level that day, and the price of a target-date fund that day. Use the “Adj Close” price from a finance site’s historical data, which counts the fund’s payouts. Your return leaves out deposits and withdrawals.</p>
+  <div class="form" style="max-width:640px"><label>Target-date fund you compare with<input id="tdName" maxlength="60" placeholder="e.g. Vanguard Target Retirement 2035 (VTTHX)"></label></div>
+  <p class="small" id="tdHint"></p>
+  <div class="key"><span><i style="background:var(--em)"></i>Your portfolio</span><span><i style="background:var(--ink)"></i>S&amp;P 500</span><span><i style="background:repeating-linear-gradient(90deg,#e0a100 0 6px,transparent 6px 9px)"></i><span id="tdKey">Target-date fund</span></span></div>
   <div class="fig" id="pFig"><svg id="pSvg" role="img" aria-label="Cumulative return of your portfolio and the S&amp;P 500"></svg><div class="tip" id="pTip" hidden></div></div>
   <p class="small" id="pNote" style="margin-top:10px"></p>
   <div class="scroll"><table class="stack">
-    <thead><tr><th>Statement date</th><th style="text-align:right">Your total ($)</th><th style="text-align:right">Added or withdrawn ($)</th><th style="text-align:right">S&amp;P 500 level</th><th style="text-align:right">You</th><th style="text-align:right">S&amp;P 500</th><th></th></tr></thead>
+    <thead><tr><th>Statement date</th><th style="text-align:right">Your total ($)</th><th style="text-align:right">Added or withdrawn ($)</th><th style="text-align:right">S&amp;P 500 level</th><th style="text-align:right">Target-date fund price ($)</th><th style="text-align:right">You</th><th style="text-align:right">S&amp;P 500</th><th style="text-align:right">Target-date</th><th></th></tr></thead>
     <tbody id="pbody"></tbody>
   </table></div>
   <div class="row"><button class="b" id="addSnap" type="button">Add statement</button></div>
@@ -242,8 +244,8 @@ const SAMPLE={sample:true,age:57,retire:65,fee:1,holdings:[
  {id:'h4',name:'Total bond market fund',cls:'bond',value:90000,er:0.03},
  {id:'h5',name:'Employer stock',cls:'single',value:25000,er:0},
  {id:'h6',name:'Money market',cls:'cash',value:20000,er:0.1}],
- employer:'',watch:[],
- snaps:[{id:'s1',date:'2025-12-31',value:398000,added:0,sp:6000},{id:'s2',date:'2026-03-31',value:404000,added:3000,sp:6150},{id:'s3',date:'2026-06-30',value:391000,added:3000,sp:5880},{id:'s4',date:'2026-09-30',value:412000,added:3000,sp:6290}]};
+ employer:'',watch:[],tdName:'Target-date 2035 fund',
+ snaps:[{id:'s1',date:'2025-12-31',value:398000,added:0,sp:6000,td:30},{id:'s2',date:'2026-03-31',value:404000,added:3000,sp:6150,td:30.45},{id:'s3',date:'2026-06-30',value:391000,added:3000,sp:5880,td:29.7},{id:'s4',date:'2026-09-30',value:412000,added:3000,sp:6290,td:31.05}]};
 let st=JSON.parse(JSON.stringify(SAMPLE)),sel='crash',db=null,uid=null,sample=null,loaded=false,saving=false,pending=false,aiCtl=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -311,7 +313,7 @@ function render(){
 }
 
 function renderTable(){
-  $('sAge').value=st.age;$('sRet').value=st.retire;$('sFee').value=st.fee;$('sEmp').value=st.employer||'';
+  $('sAge').value=st.age;$('sRet').value=st.retire;$('sFee').value=st.fee;$('sEmp').value=st.employer||'';$('tdName').value=st.tdName||'';
   renderSnaps();renderWatch();
   const opts=k=>Object.keys(C).map(c=>`<option value="${c}"${c===k?' selected':''}>${C[c][0]}</option>`).join('');
   $('hbody').innerHTML=st.holdings.map(h=>`<tr data-id="${esc(h.id)}"><td><input data-f="name" value="${esc(h.name)}" aria-label="Holding name"></td><td><select data-f="cls" aria-label="Type">${opts(h.cls)}</select></td><td class="num"><input data-f="value" type="number" min="0" step="100" inputmode="decimal" value="${esc(h.value)}" aria-label="Value"></td><td class="num"><input data-f="er" type="number" min="0" max="5" step="0.01" inputmode="decimal" value="${esc(h.er)}" aria-label="Expense ratio"></td><td><button type="button" class="b ghost" data-del="1" aria-label="Remove ${esc(h.name)}">Remove</button></td></tr>`).join('')||'<tr><td colspan="5" class="small">No holdings yet. Click “Add holding”.</td></tr>';
@@ -323,7 +325,7 @@ async function save(){
   if(saving){pending=true;return}
   saving=true;$('saveMsg').textContent='Saving…';
   try{await db.collection('data/users/'+uid).doc('portfolio').set({age:num(st.age),retire:num(st.retire),fee:num(st.fee),sample:false,employer:tick(st.employer),
-    snaps:st.snaps.map(s=>({id:s.id,date:String(s.date).slice(0,10),value:num(s.value),added:num(s.added),sp:num(s.sp)})),
+    snaps:st.snaps.map(s=>({id:s.id,date:String(s.date).slice(0,10),value:num(s.value),added:num(s.added),sp:num(s.sp),td:num(s.td)})),tdName:String(st.tdName||'').slice(0,60),
     watch:st.watch.map(w=>({id:w.id,ticker:tick(w.ticker),note:String(w.note).slice(0,300),target:num(w.target)})),holdings:st.holdings.map(h=>({id:h.id,name:String(h.name).slice(0,120),cls:h.cls,value:num(h.value),er:num(h.er)}))});$('saveMsg').textContent='Saved'}
   catch(e){$('saveMsg').textContent='Could not save. Your changes stay on screen.'}
   saving=false;if(pending){pending=false;save()}
@@ -337,6 +339,7 @@ $('addBtn').addEventListener('click',()=>{st.holdings.push({id:'h'+Date.now().to
 $('clearBtn').addEventListener('click',()=>{st.holdings=[];renderTable();changed()});
 for(const [id,k] of [['sAge','age'],['sRet','retire'],['sFee','fee']])$(id).addEventListener('input',e=>{st[k]=num(e.target.value);saveSoon()});
 $('sEmp').addEventListener('input',e=>{st.employer=tick(e.target.value);saveSoon()});
+$('tdName').addEventListener('input',e=>{st.tdName=e.target.value;saveSoon()});
 
 $('shockTable').innerHTML='<tr><th>Scenario</th>'+Object.keys(C).map(k=>`<th style="text-align:right">${C[k][0]}</th>`).join('')+'</tr>'+SC.map(s=>`<tr><td>${s.n}</td>`+Object.keys(C).map(k=>`<td style="text-align:right">${pct(s.s[k])}</td>`).join('')+'</tr>').join('');
 
@@ -382,19 +385,22 @@ function pd(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));return m?
 const dfmt=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
 function perfSeries(){
   const rows=st.snaps.filter(s=>pd(s.date)&&num(s.value)>0&&num(s.sp)>0).sort((a,b)=>pd(a.date)-pd(b.date));
-  let cy=1,cs=1;return rows.map((r,i)=>{let ry=null,rs=null;
-    if(i){const p=rows[i-1];ry=(num(r.value)-num(r.added))/num(p.value)-1;rs=num(r.sp)/num(p.sp)-1;cy*=1+ry;cs*=1+rs}
-    return{id:r.id,t:pd(r.date),ry,rs,cy:(cy-1)*100,cs:(cs-1)*100}});
+  let cy=1,cs=1,ct=1,okT=rows.length>1&&rows.every(r=>num(r.td)>0);return rows.map((r,i)=>{let ry=null,rs=null,rt=null;
+    if(i){const p=rows[i-1];ry=(num(r.value)-num(r.added))/num(p.value)-1;rs=num(r.sp)/num(p.sp)-1;cy*=1+ry;cs*=1+rs;if(num(r.td)>0&&num(p.td)>0){rt=num(r.td)/num(p.td)-1;ct*=1+rt}}
+    return{id:r.id,t:pd(r.date),ry,rs,rt,cy:(cy-1)*100,cs:(cs-1)*100,ct:okT?(ct-1)*100:null}});
 }
 function renderPerf(){
+  {const yr=new Date().getFullYear()+num(st.retire)-num(st.age),f=Math.round(yr/5)*5;$('tdHint').textContent=num(st.retire)>num(st.age)?`You retire around ${yr}, so a ${f} target-date fund is the closest match. Most fund companies offer one.`:''}
   const P=perfSeries(),L=P[P.length-1];
-  if(P.length>1){const gap=L.cy-L.cs;$('pTitle').textContent=`Since ${dfmt.format(P[0].t)}: you ${pct(L.cy)}, the S&P 500 ${pct(L.cs)}`;
+  const tdN=String(st.tdName||'').trim()||'the target-date fund',hasT=P.length>1&&L.ct!=null;
+  $('tdKey').textContent=String(st.tdName||'').trim()||'Target-date fund';
+  if(P.length>1){const gap=L.cy-L.cs;$('pTitle').textContent=`Since ${dfmt.format(P[0].t)}: you ${pct(L.cy)}, the S&P 500 ${pct(L.cs)}`+(hasT?`, ${tdN} ${pct(L.ct)}`:'');
     const eq=stats().eqP;
-    $('pNote').textContent=(st.sample?'Sample numbers, not real index levels. ':'')+(gap<0?`You trail by ${Math.abs(gap).toFixed(1)} points. `:`You lead by ${gap.toFixed(1)} points. `)+`With about ${(100-eq).toFixed(0)}% outside stocks, you should expect to trail the S&P 500 when stocks rise and lose less when they fall. The S&P 500 level leaves out its dividends, about 1.3% a year.`}
+    $('pNote').textContent=(st.sample?'Sample numbers, not real index levels. ':'')+(hasT?(L.cy-L.ct<0?`You trail ${tdN} by ${Math.abs(L.cy-L.ct).toFixed(1)} points. That is the fairer test: a hands-off fund with a similar stock and bond mix. Index versions cost about 0.1% a year. If you trail it year after year, ask your advisor what the extra fee buys. `:`You beat ${tdN} by ${(L.cy-L.ct).toFixed(1)} points, after fees. That is a good sign your advisor is adding value. `):'Add target-date fund prices on every row for the fairest comparison. ')+(gap<0?`Against the S&P 500 you trail by ${Math.abs(gap).toFixed(1)} points. `:`Against the S&P 500 you lead by ${gap.toFixed(1)} points. `)+`With about ${(100-eq).toFixed(0)}% outside stocks, you should expect to trail the S&P 500 when stocks rise and lose less when they fall. The S&P 500 level leaves out its dividends, about 1.3% a year.`}
   else{$('pTitle').textContent='Your returns vs the S&P 500';$('pNote').textContent='Add at least two statement dates to compare.'}
   const m={};P.forEach(p=>m[p.id]=p);
   $('pbody').querySelectorAll('tr[data-id]').forEach(tr=>{const p=m[tr.dataset.id],y=tr.querySelector('.ry'),s=tr.querySelector('.rs');
-    y.textContent=p&&p.ry!=null?pct(p.ry*100):'—';s.textContent=p&&p.rs!=null?pct(p.rs*100):'—';
+    y.textContent=p&&p.ry!=null?pct(p.ry*100):'—';tr.querySelector('.rt').textContent=p&&p.rt!=null?pct(p.rt*100):'—';s.textContent=p&&p.rs!=null?pct(p.rs*100):'—';
     y.className='ry val '+(p&&p.ry<0?'neg':p&&p.ry>0?'pos':'');s.className='rs val'});
   drawPerf();
 }
@@ -402,30 +408,30 @@ function drawPerf(){
   const s=$('pSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   const P=perfSeries();
   if(P.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" font-size="14">Add at least two statements to draw the comparison</text>`;return}
-  const l=W<520?40:52,r=16,t=14,b=28,vals=P.flatMap(p=>[p.cy,p.cs]).concat(0);
+  const l=W<520?40:52,r=16,t=14,b=28,vals=P.flatMap(p=>[p.cy,p.cs].concat(p.ct!=null?[p.ct]:[])).concat(0);
   let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(1,(hi-lo)*.12);lo-=pad;hi+=pad;
   const t0=+P[0].t,t1=+P[P.length-1].t,x=v=>l+(W-l-r)*(+v-t0)/Math.max(1,t1-t0),y=v=>t+(H-t-b)*(hi-v)/(hi-lo);
   const step=[1,2,5,10,20,25,50,100].find(k=>(hi-lo)/k<=5)||100;let g='';
   for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="${v===0?.5:.12}"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" fill-opacity=".7">${v>0?'+':''}${v}%</text>`;
-  const line=(k,c)=>`<path d="${P.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+','+y(p[k]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`+P.map(p=>`<circle cx="${x(p.t)}" cy="${y(p[k])}" r="3.5" fill="${c}"/>`).join('');
+  const line=(k,c,dash)=>`<path${dash?' stroke-dasharray="7 4"':''} d="${P.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+','+y(p[k]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`+P.map(p=>`<circle cx="${x(p.t)}" cy="${y(p[k])}" r="3.5" fill="${c}"/>`).join('');
   const lab=`<text x="${l}" y="${H-8}" font-size="12" fill="currentColor" fill-opacity=".7">${esc(dfmt.format(P[0].t))}</text><text x="${W-r}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" fill-opacity=".7">${esc(dfmt.format(P[P.length-1].t))}</text>`;
-  s.innerHTML=g+lab+line('cs','currentColor')+line('cy','#00a86b')+`<line id="pCur" y1="${t}" y2="${H-b}" stroke="currentColor" stroke-opacity=".35" visibility="hidden"/>`;
+  s.innerHTML=g+lab+line('cs','currentColor')+(P[P.length-1].ct!=null?line('ct','#e0a100',1):'')+line('cy','#00a86b')+`<line id="pCur" y1="${t}" y2="${H-b}" stroke="currentColor" stroke-opacity=".35" visibility="hidden"/>`;
   s.onpointermove=e=>{const rx=e.clientX-s.getBoundingClientRect().left;let best=P[0];for(const p of P)if(Math.abs(x(p.t)-rx)<Math.abs(x(best.t)-rx))best=p;
     const cur=s.querySelector('#pCur');cur.setAttribute('x1',x(best.t));cur.setAttribute('x2',x(best.t));cur.setAttribute('visibility','visible');
-    const tip=$('pTip');tip.hidden=false;tip.textContent=`${dfmt.format(best.t)} · You ${pct(best.cy)} · S&P 500 ${pct(best.cs)}`;
+    const tip=$('pTip');tip.hidden=false;tip.textContent=`${dfmt.format(best.t)} · You ${pct(best.cy)} · S&P 500 ${pct(best.cs)}`+(best.ct!=null?` · Target-date ${pct(best.ct)}`:'');
     tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(best.t)-tip.offsetWidth/2))+'px'};
   s.onpointerleave=()=>{$('pTip').hidden=true;const cur=s.querySelector('#pCur');if(cur)cur.setAttribute('visibility','hidden')};
 }
 const pro=new ResizeObserver(()=>drawPerf());pro.observe($('pSvg'));
 function renderSnaps(){
   st.snaps.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  $('pbody').innerHTML=st.snaps.map(s=>`<tr data-id="${esc(s.id)}"><td><input data-f="date" type="date" value="${esc(s.date)}" aria-label="Statement date"></td><td class="num"><input data-f="value" type="number" min="0" step="100" inputmode="decimal" value="${esc(s.value)}" aria-label="Your total"></td><td class="num"><input data-f="added" type="number" step="100" inputmode="decimal" value="${esc(s.added)}" aria-label="Added or withdrawn"></td><td class="num"><input data-f="sp" type="number" min="0" step="1" inputmode="decimal" value="${esc(s.sp)}" aria-label="S&amp;P 500 level"></td><td class="ry val"></td><td class="rs val"></td><td><button type="button" class="b ghost" data-del="1">Remove</button></td></tr>`).join('')||'<tr><td colspan="7" class="small">No statements yet. Click “Add statement”.</td></tr>';
+  $('pbody').innerHTML=st.snaps.map(s=>`<tr data-id="${esc(s.id)}"><td><input data-f="date" type="date" value="${esc(s.date)}" aria-label="Statement date"></td><td class="num"><input data-f="value" type="number" min="0" step="100" inputmode="decimal" value="${esc(s.value)}" aria-label="Your total"></td><td class="num"><input data-f="added" type="number" step="100" inputmode="decimal" value="${esc(s.added)}" aria-label="Added or withdrawn"></td><td class="num"><input data-f="sp" type="number" min="0" step="1" inputmode="decimal" value="${esc(s.sp)}" aria-label="S&amp;P 500 level"></td><td class="num"><input data-f="td" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(s.td||'')}" aria-label="Target-date fund price"></td><td class="ry val"></td><td class="rs val"></td><td class="rt val"></td><td><button type="button" class="b ghost" data-del="1">Remove</button></td></tr>`).join('')||'<tr><td colspan="9" class="small">No statements yet. Click “Add statement”.</td></tr>';
 }
 $('pbody').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;const s=st.snaps.find(x=>x.id===tr.dataset.id);if(!s)return;s[f]=f==='date'?e.target.value:num(e.target.value);saveSoon()});
 $('pbody').addEventListener('change',e=>{if(e.target.dataset.f==='date'){renderSnaps();renderPerf()}});
 $('pbody').addEventListener('click',e=>{if(!e.target.dataset.del)return;const id=e.target.closest('tr').dataset.id;st.snaps=st.snaps.filter(s=>s.id!==id);renderSnaps();changed()});
 $('addSnap').addEventListener('click',()=>{const d=new Date(),iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  st.snaps.push({id:'s'+Date.now().toString(36),date:iso,value:Math.round(stats().tot),added:0,sp:0});renderSnaps();changed()});
+  st.snaps.push({id:'s'+Date.now().toString(36),date:iso,value:Math.round(stats().tot),added:0,sp:0,td:0});renderSnaps();changed()});
 
 /* ---------- research desk ---------- */
 const tabs=[...document.querySelectorAll('.tab')];
@@ -528,7 +534,7 @@ renderTable();render();
     if(!db||!uid){loaded=true;clearTimeout(timer);$('status').textContent='Showing a sample portfolio. Sign in to save your own holdings.';return}
     const snap=await db.collection('data/users/'+uid).doc('portfolio').get();
     clearTimeout(timer);
-    if(snap.exists){const d=snap.data();st={sample:false,age:d.age??57,retire:d.retire??65,fee:d.fee??1,employer:d.employer||'',snaps:(d.snaps||[]).map(s=>({...s})),watch:(d.watch||[]).map(w=>({...w})),holdings:(d.holdings||[]).map(h=>({...h,cls:C[h.cls]?h.cls:'us'}))};$('status').textContent='Your saved portfolio. Only you can see these numbers.';renderTable();render()}
+    if(snap.exists){const d=snap.data();st={sample:false,age:d.age??57,retire:d.retire??65,fee:d.fee??1,employer:d.employer||'',tdName:d.tdName||'',snaps:(d.snaps||[]).map(s=>({...s})),watch:(d.watch||[]).map(w=>({...w})),holdings:(d.holdings||[]).map(h=>({...h,cls:C[h.cls]?h.cls:'us'}))};$('status').textContent='Your saved portfolio. Only you can see these numbers.';renderTable();render()}
     else $('status').textContent='Showing a sample portfolio. Edit it or clear it to enter yours; it saves privately for you.';
     loaded=true;
   }catch(e){clearTimeout(timer);loaded=true;$('status').textContent='Showing a sample portfolio. Saved holdings could not load.'}
