@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Stress Test</title>
+<meta name="claude:search" content="A personal investment dashboard for checking a portfolio managed by an advisor. You enter holdings, see allocation, fees and a health check, and run what-if market scenarios such as a crash, recession or inflation spike. Claude can suggest moves and questions to ask the advisor for each scenario. Clean white page with green and pink blocks, like a portfolio review or stress-test report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, plain-spoken money review for one investor; finding first.
+   IDEA: a medicine-box style "stress test" label for a portfolio.
+   PICTURE: diverging scenario bars — what each what-if does to the total.
+   COLOUR and TYPE: white, emerald block, pale pink block, black; Schibsted Grotesk.
+   LAYOUT: finding + figures + scenario chart first; then advice, health check, holdings, questions. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#111,#e6f4ec);--mute:light-dark(#555,#9db8a9);--em:#00a86b;--emd:light-dark(#00a86b,#0b6b47);--pk:light-dark(#ffd6e0,#3a1a24);--loss:light-dark(#c2255c,#ff8fb1);--gain:light-dark(#007a4e,#4fe0a6);--line:light-dark(#e3e3e3,#1d3a2c);--card:light-dark(#f6f7f6,#0a2218)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+h2{font-size:26px;line-height:1.1;font-weight:800;margin:0 0 14px}
+p{margin:0 0 12px;max-width:70ch}
+.small{font-size:13px;color:var(--mute)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0;border:2px solid var(--ink);margin-top:22px}
+.kpis{background:var(--emd);color:#fff;padding:24px;display:grid;gap:18px;align-content:start}
+.kpi b{display:block;font-size:clamp(28px,3.6vw,40px);line-height:1.05;font-weight:800;white-space:nowrap}
+.kpi span{font-size:14px;opacity:.9}
+.chart{padding:22px 24px}
+.srow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:9px 6px;border:0;background:none;color:inherit;font:inherit;width:100%;text-align:left;cursor:pointer;border-radius:6px;min-height:44px}
+.srow:hover{background:var(--card)}.srow.on{background:var(--pk)}
+.srow:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.track{position:relative;height:20px}
+.track::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--mute)}
+.bar{position:absolute;top:0;height:100%;border-radius:2px}
+.val{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.neg{color:var(--loss)}.pos{color:var(--gain)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px}
+.cls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;font-variant-numeric:tabular-nums}
+.cls div:nth-child(3n+2),.cls div:nth-child(3n){text-align:right;white-space:nowrap}
+.ai{background:var(--pk);padding:22px;border-radius:4px}
+.ai ul{margin:10px 0 0;padding-left:20px}.ai li{margin:0 0 8px}
+.ai h3{font-size:17px;margin:14px 0 4px}
+button.b{font:600 16px "Schibsted Grotesk",sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:4px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.chk{border:2px solid var(--line);border-radius:4px;padding:14px 16px}
+.chk.act{border-color:var(--loss)}.chk.watch{border-color:#e0a100}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:6px}
+.ok .pill{background:var(--em);color:#fff}.watch .pill{background:#ffd666;color:#111}.act .pill{background:var(--loss);color:#fff}
+.alloc{display:flex;height:22px;border:2px solid var(--ink);margin:10px 0 6px}
+.alloc div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:0}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:6px}
+td{padding:6px;border-top:1px solid var(--line);vertical-align:middle}
+input,select{font:16px "Schibsted Grotesk",sans-serif;min-height:44px;padding:6px 8px;border:1px solid var(--mute);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+td.num input{text-align:right}
+.settings{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 18px}
+.settings label{display:grid;gap:4px;font-size:14px;width:11em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.samp{display:inline-block;background:var(--pk);padding:2px 10px;border-radius:4px;font-size:14px}
+.qs li{margin:0 0 8px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.top,.detail{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.srow{grid-template-columns:minmax(0,1fr) 7.5em}.srow .track{grid-column:1/-1;grid-row:2}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-size:13px;color:var(--mute);padding-top:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:width .4s,left .4s}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band"><div class="wrap">
+  <p class="small" id="status">Loading your saved portfolio…</p>
+  <h1 id="headline">Portfolio stress test</h1>
+  <p id="sub">How your portfolio could hold up in different markets, and whether its mix and fees fit where you are.</p>
+  <span class="samp" id="sampleNote" hidden>Sample portfolio. Enter your own holdings in “Your holdings” below.</span>
+  <div class="top">
+    <div class="kpis">
+      <div class="kpi"><b id="kTotal">—</b><span>Total value</span></div>
+      <div class="kpi"><b id="kEq">—</b><span id="kEqL">In stocks</span></div>
+      <div class="kpi"><b id="kFee">—</b><span id="kFeeL">Fees per year</span></div>
+    </div>
+    <div class="chart" id="scenarios">
+      <h2>What-if scenarios</h2>
+      <p class="small">Estimated one-year change to your total, based on how each type of investment did in similar past periods. Click a scenario for details.</p>
+      <div id="srows"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="scenarioDetail"><div class="wrap detail">
+  <div>
+    <h2 id="dTitle">Scenario</h2>
+    <p id="dDesc"></p>
+    <div class="cls" id="dCls"></div>
+  </div>
+  <div class="ai" id="advice">
+    <h2 style="font-size:22px">Claude’s take on this scenario</h2>
+    <p id="aiIntro">Ask for moves to consider and questions to raise with your advisor if this happens. This is education, not personal financial advice.</p>
+    <button class="b" id="askBtn" type="button">Get recommendations</button>
+    <div id="aiOut" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)" id="health"><div class="wrap">
+  <h2>Is your portfolio set up well?</h2>
+  <p class="small">Rule-of-thumb checks to discuss with your advisor. They don’t know your full picture: pensions, Social Security, other savings or goals.</p>
+  <div class="alloc" id="allocBar" aria-label="Allocation by type"></div>
+  <div class="legend" id="allocLegend"></div>
+  <div class="checks" id="checks" style="margin-top:18px"></div>
+</div></section>
+
+<section class="band" id="holdings"><div class="wrap">
+  <h2>Your holdings</h2>
+  <p class="small">Copy these from your latest statement. Values are kept privately for you only and saved as you type. Expense ratio is the fund’s yearly fee in percent; use 0 for individual stocks and cash.</p>
+  <div class="settings">
+    <label>Your age<input id="sAge" type="number" min="18" max="100" inputmode="numeric"></label>
+    <label>Retire at age<input id="sRet" type="number" min="18" max="100" inputmode="numeric"></label>
+    <label>Advisor fee, % per year<input id="sFee" type="number" min="0" max="5" step="0.05" inputmode="decimal"></label>
+  </div>
+  <div class="scroll"><table class="stack" id="htable">
+    <thead><tr><th>Holding</th><th>Type</th><th style="text-align:right">Value ($)</th><th style="text-align:right">Expense ratio %</th><th></th></tr></thead>
+    <tbody id="hbody"></tbody>
+  </table></div>
+  <div class="row">
+    <button class="b" id="addBtn" type="button">Add holding</button>
+    <button class="b ghost" id="clearBtn" type="button">Clear all and start fresh</button>
+    <span class="small" id="saveMsg"></span>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)" id="questions"><div class="wrap">
+  <h2>Questions to ask your advisor at your next review</h2>
+  <ol class="qs">
+    <li>What is my total yearly cost, your fee plus fund fees, in dollars?</li>
+    <li>How does my mix of stocks and bonds change as I get closer to retirement, and why this mix?</li>
+    <li>If the market fell 35% the year before I retire, what is the plan? Which money would I live on?</li>
+    <li>How has my portfolio done after fees against a simple benchmark, such as a target-date fund, over 3 and 5 years?</li>
+    <li>Are you a fiduciary at all times on my accounts, and how are you paid?</li>
+    <li>How much of my net worth is tied to my employer, including stock, bonus and job? Should we reduce it?</li>
+  </ol>
+  <details><summary>How the scenarios are estimated</summary>
+    <p class="small">Each scenario applies one shock per investment type, rounded from past periods: 2008 for the crash (US stocks −37%, international −43%, bonds +5%), 2022 for the rate spike (US stocks −18%, bonds −13%), and the 1970s for stagflation. Real results differ by fund. Individual stocks are assumed to swing more than the market. Fees over 20 years assume 6% yearly growth before fees.</p>
+    <div class="scroll"><table id="shockTable"></table></div>
+  </details>
+  <p class="small" style="margin-top:18px">For education only. Not investment, tax or legal advice. Check any change with a fee-only fiduciary advisor, and check your employer’s trading rules before trading its stock.</p>
+</div></section>
+
+<script>
+{
+const C={us:['US stocks','#00a86b'],intl:['International stocks','#5fd3a0'],single:['Individual stocks','#111111'],reit:['Real estate','#8a6bd1'],bond:['Bonds','#ff8fb1'],cash:['Cash','#bdbdbd'],gold:['Gold & commodities','#e0a100']};
+const EQ=['us','intl','single','reit'];
+const SC=[
+ {id:'crash',n:'2008-style crash',desc:'A severe financial crisis. Stocks fall hard, high-quality bonds hold up or rise.',s:{us:-37,intl:-43,single:-45,reit:-38,bond:5,cash:2,gold:5}},
+ {id:'recession',n:'Ordinary recession',desc:'Jobs and profits shrink for a year or so. Stocks drop, interest rates are cut and bonds gain.',s:{us:-20,intl:-22,single:-28,reit:-20,bond:6,cash:2,gold:8}},
+ {id:'rates',n:'Inflation & rate spike',desc:'Like 2022: prices jump, rates rise fast, and stocks and bonds fall together.',s:{us:-18,intl:-15,single:-22,reit:-25,bond:-13,cash:2,gold:0}},
+ {id:'stag',n:'Stagflation',desc:'Like the 1970s: high inflation with slow growth. Real assets such as gold do best.',s:{us:-15,intl:-12,single:-18,reit:-10,bond:-8,cash:3,gold:20}},
+ {id:'flat',n:'Sideways market',desc:'Choppy, flat markets for a year. Fees and cash yield matter most.',s:{us:0,intl:0,single:0,reit:0,bond:3,cash:4,gold:0}},
+ {id:'bull',n:'Strong bull market',desc:'A good year for growth. Stocks lead, bonds and cash lag.',s:{us:25,intl:18,single:30,reit:15,bond:2,cash:4,gold:5}}
+];
+const SAMPLE={sample:true,age:57,retire:65,fee:1,holdings:[
+ {id:'h1',name:'Total US Stock Market index fund',cls:'us',value:180000,er:0.03},
+ {id:'h2',name:'Large-cap growth fund (actively managed)',cls:'us',value:60000,er:0.75},
+ {id:'h3',name:'International stock index fund',cls:'intl',value:45000,er:0.07},
+ {id:'h4',name:'Total bond market fund',cls:'bond',value:90000,er:0.03},
+ {id:'h5',name:'Employer stock',cls:'single',value:25000,er:0},
+ {id:'h6',name:'Money market',cls:'cash',value:20000,er:0.1}]};
+let st=JSON.parse(JSON.stringify(SAMPLE)),sel='crash',db=null,uid=null,sample=null,loaded=false,saving=false,pending=false,aiCtl=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const money=v=>(v<0?'−':'')+usd.format(Math.abs(Math.round(v)));
+const short=v=>{const a=Math.abs(v),s=v<0?'−':'+';return s+(a>=1e6?'$'+(a/1e6).toFixed(2)+'M':a>=1e3?'$'+Math.round(a/1e3)+'k':'$'+Math.round(a))};
+const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+
+function stats(){
+  const H=st.holdings,tot=H.reduce((a,h)=>a+num(h.value),0),by={};
+  for(const k in C)by[k]=0;H.forEach(h=>by[h.cls]=(by[h.cls]||0)+num(h.value));
+  const eq=EQ.reduce((a,k)=>a+by[k],0);
+  const wer=tot?H.reduce((a,h)=>a+num(h.value)*num(h.er),0)/tot:0;
+  const costPct=wer+num(st.fee),costYr=tot*costPct/100;
+  const g=.06,f=costPct/100,cost20=tot*(Math.pow(1+g,20)-Math.pow(1+g-f,20));
+  const sc=SC.map(s=>{const d=Object.keys(C).reduce((a,k)=>a+by[k]*s.s[k]/100,0);return{...s,d,p:tot?d/tot*100:0}});
+  return{tot,by,eq,eqP:tot?eq/tot*100:0,wer,costPct,costYr,cost20,sc};
+}
+
+function checks(S){
+  const out=[],age=num(st.age),yrs=num(st.retire)-age,t=S.tot||1;
+  if(!S.tot)return[{l:'watch',t:'No holdings yet',desc:'Add your holdings below to see the checks.'}];
+  const mid=Math.max(30,Math.min(90,115-age)),lo=mid-10,hi=mid+10;
+  out.push(S.eqP>hi?{l:yrs<=10?'act':'watch',t:`Stocks are ${S.eqP.toFixed(0)}% of the portfolio`,d:`A common rule of thumb at ${age} is about ${lo}–${hi}% in stocks. With ${yrs} years to retirement, a big drop just before you retire is hard to recover from. Ask why this much.`}
+    :S.eqP<lo?{l:'watch',t:`Stocks are only ${S.eqP.toFixed(0)}%`,d:`Below the ${lo}–${hi}% rule of thumb at ${age}. Safer, but growth may not keep up with inflation over a 25–30 year retirement.`}
+    :{l:'ok',t:`Stocks are ${S.eqP.toFixed(0)}%, in a typical range`,d:`The rule of thumb at ${age} is about ${lo}–${hi}% in stocks.`});
+  const singles=st.holdings.filter(h=>h.cls==='single').map(h=>[h,num(h.value)/t*100]).sort((a,b)=>b[1]-a[1]);
+  if(singles.length){const [h,p]=singles[0];out.push(p>10?{l:'act',t:`${h.name}: ${p.toFixed(0)}% in one company`,d:'Many planners suggest keeping any single stock under 5–10%. If it is your employer, your job and your savings ride on the same company.'}:p>5?{l:'watch',t:`${h.name}: ${p.toFixed(0)}% in one company`,d:'Fine for now, but keep it from growing past about 10%.'}:{l:'ok',t:'No large single-stock bets',d:`Your biggest single stock is ${p.toFixed(1)}% of the total.`})}
+  out.push(S.costPct>1.5?{l:'act',t:`Total cost ${S.costPct.toFixed(2)}% a year (${money(S.costYr)})`,d:`Over 20 years that could cost about ${money(S.cost20)} in lost growth. Ask whether the advice is worth it, or about a lower fee.`}
+    :S.costPct>1?{l:'watch',t:`Total cost ${S.costPct.toFixed(2)}% a year (${money(S.costYr)})`,d:`About ${money(S.cost20)} over 20 years. Common, but worth checking against what you receive: planning, tax help, retirement income design.`}
+    :{l:'ok',t:`Total cost ${S.costPct.toFixed(2)}% a year (${money(S.costYr)})`,d:'Reasonable for an advised account.'});
+  const pricey=st.holdings.filter(h=>num(h.er)>=0.5);
+  if(pricey.length)out.push({l:'watch',t:`${pricey.length} fund${pricey.length>1?'s':''} with fees of 0.5% or more`,d:`${pricey.map(h=>h.name).join(', ')}. Ask whether ${pricey.length>1?'they have':'it has'} beaten a low-cost index fund after fees.`});
+  const cash=S.by.cash/t*100;
+  out.push(cash>15?{l:'watch',t:`${cash.toFixed(0)}% in cash`,d:'More than most need inside an investment account. Is it waiting for a plan?'}:{l:'ok',t:`${cash.toFixed(0)}% in cash`,d:'Keep 6–12 months of spending somewhere safe; nearer retirement, 1–2 years is common.'});
+  const ip=S.eq?S.by.intl/S.eq*100:0;
+  if(S.eq)out.push(ip<15?{l:'watch',t:`International is ${ip.toFixed(0)}% of your stocks`,d:'Many target-date funds hold 30–40% of stocks outside the US. Ask whether the low amount is intentional.'}:{l:'ok',t:`International is ${ip.toFixed(0)}% of your stocks`,d:'Spread across more than one economy.'});
+  const crash=S.sc.find(s=>s.id==='crash');
+  if(yrs<=10&&crash.p<-25)out.push({l:'act',t:`A crash could cut ${money(-crash.d)} with ${yrs} years to go`,d:'Ask your advisor for a plan for a big drop near retirement, for example 2–3 years of spending kept in bonds and cash.'});
+  return out;
+}
+
+function render(){
+  const S=stats();
+  $('sampleNote').hidden=!st.sample;
+  $('kTotal').textContent=money(S.tot);
+  $('kEq').textContent=S.eqP.toFixed(0)+'%';
+  $('kEqL').textContent=`In stocks · ${(100-S.eqP).toFixed(0)}% bonds, cash & other`;
+  $('kFee').textContent=money(S.costYr);
+  $('kFeeL').textContent=`Fees per year (${S.costPct.toFixed(2)}%)`;
+  const crash=S.sc.find(s=>s.id==='crash');
+  $('headline').textContent=S.tot?`A 2008-style crash could cost this portfolio about ${money(-crash.d)}`:'Add your holdings to see your stress test';
+  const mx=Math.max(1,...S.sc.map(s=>Math.abs(s.p)));
+  $('srows').innerHTML=S.sc.map(s=>{const w=Math.abs(s.p)/mx*50,neg=s.d<0;
+    return `<button type="button" class="srow${s.id===sel?' on':''}" data-id="${s.id}" aria-pressed="${s.id===sel}"><span>${esc(s.n)}</span><span class="track"><span class="bar" style="width:${w}%;left:${neg?50-w:50}%;background:${neg?'var(--loss)':'var(--gain)'}"></span></span><span class="val ${neg?'neg':'pos'}">${short(s.d)} (${pct(s.p)})</span></button>`}).join('');
+  const s=S.sc.find(x=>x.id===sel);
+  $('dTitle').textContent=`${s.n}: ${short(s.d)} (${pct(s.p)})`;
+  $('dDesc').textContent=s.desc;
+  $('dCls').innerHTML='<div class="small">Type</div><div class="small">You hold</div><div class="small">Change</div>'+Object.keys(C).filter(k=>S.by[k]>0).map(k=>{const ch=S.by[k]*s.s[k]/100;return `<div>${C[k][0]} (${pct(s.s[k])})</div><div>${money(S.by[k])}</div><div class="${ch<0?'neg':ch>0?'pos':''}">${short(ch)}</div>`}).join('');
+  $('allocBar').innerHTML=Object.keys(C).filter(k=>S.by[k]>0).map(k=>`<div title="${C[k][0]}" style="width:${S.by[k]/S.tot*100}%;background:${C[k][1]}"></div>`).join('');
+  $('allocLegend').innerHTML=Object.keys(C).filter(k=>S.by[k]>0).map(k=>`<span><i style="background:${C[k][1]}"></i>${C[k][0]} ${(S.by[k]/S.tot*100).toFixed(0)}%</span>`).join('');
+  $('checks').innerHTML=checks(S).map(c=>`<div class="chk ${c.l}"><div><span class="pill">${c.l==='ok'?'OK':c.l==='watch'?'Watch':'Act'}</span><b>${esc(c.t)}</b></div><p class="small" style="margin:6px 0 0">${esc(c.d)}</p></div>`).join('');
+}
+
+function renderTable(){
+  $('sAge').value=st.age;$('sRet').value=st.retire;$('sFee').value=st.fee;
+  const opts=k=>Object.keys(C).map(c=>`<option value="${c}"${c===k?' selected':''}>${C[c][0]}</option>`).join('');
+  $('hbody').innerHTML=st.holdings.map(h=>`<tr data-id="${esc(h.id)}"><td><input data-f="name" value="${esc(h.name)}" aria-label="Holding name"></td><td><select data-f="cls" aria-label="Type">${opts(h.cls)}</select></td><td class="num"><input data-f="value" type="number" min="0" step="100" inputmode="decimal" value="${esc(h.value)}" aria-label="Value"></td><td class="num"><input data-f="er" type="number" min="0" max="5" step="0.01" inputmode="decimal" value="${esc(h.er)}" aria-label="Expense ratio"></td><td><button type="button" class="b ghost" data-del="1" aria-label="Remove ${esc(h.name)}">Remove</button></td></tr>`).join('')||'<tr><td colspan="5" class="small">No holdings yet. Click “Add holding”.</td></tr>';
+}
+
+function changed(){st.sample=false;render();save();}
+async function save(){
+  if(!db||!uid||!loaded){$('saveMsg').textContent=db===null&&loaded?'Not saved: sign in to keep your holdings.':'';return}
+  if(saving){pending=true;return}
+  saving=true;$('saveMsg').textContent='Saving…';
+  try{await db.collection('data/users/'+uid).doc('portfolio').set({age:num(st.age),retire:num(st.retire),fee:num(st.fee),sample:false,holdings:st.holdings.map(h=>({id:h.id,name:String(h.name).slice(0,120),cls:h.cls,value:num(h.value),er:num(h.er)}))});$('saveMsg').textContent='Saved'}
+  catch(e){$('saveMsg').textContent='Could not save. Your changes stay on screen.'}
+  saving=false;if(pending){pending=false;save()}
+}
+let tmr;const saveSoon=()=>{st.sample=false;render();clearTimeout(tmr);tmr=setTimeout(save,700)};
+
+$('srows').addEventListener('click',e=>{const b=e.target.closest('.srow');if(!b)return;sel=b.dataset.id;if(aiCtl)aiCtl.abort();$('aiOut').textContent='';render()});
+$('hbody').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;const h=st.holdings.find(x=>x.id===tr.dataset.id);if(!h)return;h[f]=f==='name'||f==='cls'?e.target.value:num(e.target.value);saveSoon()});
+$('hbody').addEventListener('click',e=>{if(!e.target.dataset.del)return;const id=e.target.closest('tr').dataset.id;st.holdings=st.holdings.filter(h=>h.id!==id);renderTable();changed()});
+$('addBtn').addEventListener('click',()=>{st.holdings.push({id:'h'+Date.now().toString(36),name:'New holding',cls:'us',value:0,er:0});renderTable();changed();const ins=$('hbody').querySelectorAll('tr:last-child input');if(ins[0]){ins[0].focus();ins[0].select()}});
+$('clearBtn').addEventListener('click',()=>{st.holdings=[];renderTable();changed()});
+for(const [id,k] of [['sAge','age'],['sRet','retire'],['sFee','fee']])$(id).addEventListener('input',e=>{st[k]=num(e.target.value);saveSoon()});
+
+$('shockTable').innerHTML='<tr><th>Scenario</th>'+Object.keys(C).map(k=>`<th style="text-align:right">${C[k][0]}</th>`).join('')+'</tr>'+SC.map(s=>`<tr><td>${s.n}</td>`+Object.keys(C).map(k=>`<td style="text-align:right">${pct(s.s[k])}</td>`).join('')+'</tr>').join('');
+
+function showAI(text){
+  const out=$('aiOut');out.textContent='';
+  for(const raw of text.split('\n')){const l=raw.trim();if(!l)continue;
+    if(/^#+\s*/.test(l)||/^[A-Z][^.]{2,60}:$/.test(l)){const h=document.createElement('h3');h.textContent=l.replace(/^#+\s*/,'').replace(/\*\*/g,'');out.appendChild(h);continue}
+    let ul=out.lastElementChild;if(!ul||ul.tagName!=='UL'){ul=document.createElement('ul');out.appendChild(ul)}
+    const li=document.createElement('li');li.textContent=l.replace(/^[-*•\d.)\s]+/,'').replace(/\*\*/g,'');ul.appendChild(li)}
+}
+$('askBtn').addEventListener('click',async()=>{
+  if(!sample)return;
+  const S=stats(),s=S.sc.find(x=>x.id===sel);
+  if(!S.tot){$('aiOut').textContent='Add your holdings first.';return}
+  if(aiCtl)aiCtl.abort();aiCtl=new AbortController();
+  const btn=$('askBtn');btn.disabled=true;$('aiOut').textContent='Thinking…';
+  const lines=st.holdings.map(h=>`- ${String(h.name).slice(0,80)} | ${C[h.cls][0]} | ${money(num(h.value))} (${(num(h.value)/S.tot*100).toFixed(1)}%) | expense ratio ${num(h.er)}%`).join('\n');
+  const prompt=`You are helping an individual investor review a portfolio that a paid advisor manages. Educational guidance only, not personalized financial advice.
+Investor: age ${st.age}, plans to retire at ${st.retire}. Advisor fee ${st.fee}% a year. Total portfolio ${money(S.tot)}; ${S.eqP.toFixed(0)}% stocks; total yearly cost ${S.costPct.toFixed(2)}%.
+Holdings:
+${lines}
+Scenario: "${s.n}" — ${s.desc} Estimated impact on this portfolio: ${short(s.d)} (${pct(s.p)}).
+Write plain text with exactly these three headings on their own lines, each followed by short lines starting with "- ":
+Before it happens:
+(3-4 specific, practical moves to consider now to prepare for this scenario, referring to their actual holdings by name)
+If it happens:
+(3 things to do or avoid doing during it, e.g. rebalancing, not panic-selling, tax-loss harvesting, spending plan)
+Ask your advisor:
+(3 pointed questions for their advisor about this scenario)
+Keep each line under 35 words. No disclaimers, no intro, no markdown bold. Never name a specific stock to buy. If an individual stock looks like employer stock, mention employer trading rules.`;
+  try{
+    const r=await sample(prompt,{signal:aiCtl.signal,modelTier:'default',onText:({text})=>showAI(text)});
+    showAI(r.text);
+  }catch(e){if(e&&e.name==='AbortError')return;
+    $('aiOut').textContent=e&&e.code==='not_granted'?'Recommendations are not available here.':e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Could not get recommendations. Try again.';
+    if(e&&e.code==='not_granted')btn.hidden=true}
+  btn.disabled=false;
+});
+
+render();renderTable();
+
+(async()=>{
+  const timer=setTimeout(()=>{if(!loaded){loaded=true;$('status').textContent='Showing a sample portfolio. Saved holdings did not load.'}},10000);
+  try{
+    db=await claude.use('db');const user=db&&await claude.use('user');
+    uid=user?await user.id():null;
+    if(!db||!uid){loaded=true;clearTimeout(timer);$('status').textContent='Showing a sample portfolio. Sign in to save your own holdings.';return}
+    const snap=await db.collection('data/users/'+uid).doc('portfolio').get();
+    clearTimeout(timer);
+    if(snap.exists){const d=snap.data();st={sample:false,age:d.age??57,retire:d.retire??65,fee:d.fee??1,holdings:(d.holdings||[]).map(h=>({...h,cls:C[h.cls]?h.cls:'us'}))};$('status').textContent='Your saved portfolio. Only you can see these numbers.';render();renderTable()}
+    else $('status').textContent='Showing a sample portfolio. Edit it or clear it to enter yours; it saves privately for you.';
+    loaded=true;
+  }catch(e){clearTimeout(timer);loaded=true;$('status').textContent='Showing a sample portfolio. Saved holdings could not load.'}
+})();
+(async()=>{try{sample=await claude.use('sample')}catch(e){sample=null}if(!sample){$('askBtn').hidden=true;$('aiIntro').textContent='Recommendations from Claude are not available in this view. The checks and questions on this page still apply.'}})();
+}
+</script>
+</body>
+</html>
