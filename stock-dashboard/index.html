@@ -195,6 +195,7 @@ textarea{font:16px/1.5 "Schibsted Grotesk",sans-serif;width:100%;min-height:150p
     <label>Your age<input id="sAge" type="number" min="18" max="100" inputmode="numeric"></label>
     <label>Retire at age<input id="sRet" type="number" min="18" max="100" inputmode="numeric"></label>
     <label>Advisor fee, % per year<input id="sFee" type="number" min="0" max="5" step="0.05" inputmode="decimal"></label>
+    <label>Cap on index product, %<input id="sCap" type="number" min="0" max="25" step="0.5" inputmode="decimal"></label>
     <label>Employer’s ticker, if public<input id="sEmp" maxlength="8" autocapitalize="characters" placeholder="Optional"></label>
   </div>
   <div class="scroll"><table class="stack" id="htable">
@@ -219,7 +220,7 @@ textarea{font:16px/1.5 "Schibsted Grotesk",sans-serif;width:100%;min-height:150p
     <li>How much of my net worth is tied to my employer, including stock, bonus and job? Should we reduce it?</li>
   </ol>
   <details><summary>How the scenarios are estimated</summary>
-    <p class="small">Each scenario applies one shock per investment type, rounded from past periods: 2008 for the crash (US stocks −37%, international −43%, bonds +5%), 2022 for the rate spike (US stocks −18%, bonds −13%), and the 1970s for stagflation. Real results differ by fund. Individual stocks are assumed to swing more than the market. Fees over 20 years assume 6% yearly growth before fees.</p>
+    <p class="small">Each scenario applies one shock per investment type, rounded from past periods: 2008 for the crash (US stocks −37%, international −43%, bonds +5%), 2022 for the rate spike (US stocks −18%, bonds −13%), and the 1970s for stagflation. The capped index product is assumed to earn 0% in down years and at most its cap in a strong year. Real results differ by fund. Individual stocks are assumed to swing more than the market. Fees over 20 years assume 6% yearly growth before fees.</p>
     <div class="scroll"><table id="shockTable"></table></div>
   </details>
   <p class="small" style="margin-top:18px">For education only. Not investment, tax or legal advice. Check any change with a fee-only fiduciary advisor, and check your employer’s trading rules before trading its stock.</p>
@@ -227,12 +228,13 @@ textarea{font:16px/1.5 "Schibsted Grotesk",sans-serif;width:100%;min-height:150p
 
 <script>
 {
-const C={us:['US stocks','#00a86b'],intl:['International stocks','#5fd3a0'],single:['Individual stocks','#111111'],reit:['Real estate','#8a6bd1'],bond:['Bonds','#ff8fb1'],cash:['Cash','#bdbdbd'],gold:['Gold & commodities','#e0a100']};
+const C={us:['US stocks','#00a86b'],intl:['International stocks','#5fd3a0'],single:['Individual stocks','#111111'],reit:['Real estate','#8a6bd1'],bond:['Bonds','#ff8fb1'],cash:['Cash','#bdbdbd'],gold:['Gold & commodities','#e0a100'],idx:['Capped index product','#2f6fd6']};
+const shk=(s,k)=>k==='idx'?(s.id==='bull'?Math.min(25,num(st.cap??10)):s.id==='flat'?1:0):s.s[k];
 const EQ=['us','intl','single','reit'];
 const SC=[
  {id:'crash',n:'2008-style crash',desc:'A severe financial crisis. Stocks fall hard, high-quality bonds hold up or rise.',s:{us:-37,intl:-43,single:-45,reit:-38,bond:5,cash:2,gold:5}},
  {id:'recession',n:'Ordinary recession',desc:'Jobs and profits shrink for a year or so. Stocks drop, interest rates are cut and bonds gain.',s:{us:-20,intl:-22,single:-28,reit:-20,bond:6,cash:2,gold:8}},
- {id:'rates',n:'Inflation & rate spike',desc:'Like 2022: prices jump, rates rise fast, and stocks and bonds fall together.',s:{us:-18,intl:-15,single:-22,reit:-25,bond:-13,cash:2,gold:0}},
+ {id:'rates',n:'Inflation & rate spike',desc:'Like 2022: prices jump, rates rise fast, and stocks and bonds fall together.',s:{us:-18,intl:-15,single:-30,reit:-25,bond:-13,cash:2,gold:0}},
  {id:'stag',n:'Stagflation',desc:'Like the 1970s: high inflation with slow growth. Real assets such as gold do best.',s:{us:-15,intl:-12,single:-18,reit:-10,bond:-8,cash:3,gold:20}},
  {id:'flat',n:'Sideways market',desc:'Choppy, flat markets for a year. Fees and cash yield matter most.',s:{us:0,intl:0,single:0,reit:0,bond:3,cash:4,gold:0}},
  {id:'bull',n:'Strong bull market',desc:'A good year for growth. Stocks lead, bonds and cash lag.',s:{us:25,intl:18,single:30,reit:15,bond:2,cash:4,gold:5}}
@@ -262,7 +264,7 @@ function stats(){
   const wer=tot?H.reduce((a,h)=>a+num(h.value)*num(h.er),0)/tot:0;
   const costPct=wer+num(st.fee),costYr=tot*costPct/100;
   const g=.06,f=costPct/100,cost20=tot*(Math.pow(1+g,20)-Math.pow(1+g-f,20));
-  const sc=SC.map(s=>{const d=Object.keys(C).reduce((a,k)=>a+by[k]*s.s[k]/100,0);return{...s,d,p:tot?d/tot*100:0}});
+  const sc=SC.map(s=>{const d=Object.keys(C).reduce((a,k)=>a+by[k]*shk(s,k)/100,0);return{...s,d,p:tot?d/tot*100:0}});
   return{tot,by,eq,eqP:tot?eq/tot*100:0,wer,costPct,costYr,cost20,sc};
 }
 
@@ -278,6 +280,10 @@ function checks(S){
   out.push(S.costPct>1.5?{l:'act',t:`Total cost ${S.costPct.toFixed(2)}% a year (${money(S.costYr)})`,d:`Over 20 years that could cost about ${money(S.cost20)} in lost growth. Ask whether the advice is worth it, or about a lower fee.`}
     :S.costPct>1?{l:'watch',t:`Total cost ${S.costPct.toFixed(2)}% a year (${money(S.costYr)})`,d:`About ${money(S.cost20)} over 20 years. Common, but worth checking against what you receive: planning, tax help, retirement income design.`}
     :{l:'ok',t:`Total cost ${S.costPct.toFixed(2)}% a year (${money(S.costYr)})`,d:'Reasonable for an advised account.'});
+  const sp=S.by.single/t*100;
+  if(sp>15)out.push({l:sp>25?'act':'watch',t:`${sp.toFixed(0)}% in individual stocks`,d:`${singles.slice(0,4).map(x=>x[0].name).join(', ')}${singles.length>4?' and others':''}. Broad index funds such as an S&P 500 fund already hold these same large companies, so your real exposure to them is higher than this. Ask whether this many single-company bets fits ${Math.max(0,num(st.retire)-num(st.age))} years from retirement.`});
+  const ix=S.by.idx/t*100;
+  if(ix>0)out.push({l:ix>40?'watch':'ok',t:`${ix.toFixed(0)}% in a capped index product`,d:`It can’t lose in a crash but can earn at most about ${num(st.cap??10)}% a year, so it acts like the safe part of your money. Ask about surrender charges, the participation rate, whether the cap can be lowered each year, and any yearly fees or insurance costs.`});
   const pricey=st.holdings.filter(h=>num(h.er)>=0.5);
   if(pricey.length)out.push({l:'watch',t:`${pricey.length} fund${pricey.length>1?'s':''} with fees of 0.5% or more`,d:`${pricey.map(h=>h.name).join(', ')}. Ask whether ${pricey.length>1?'they have':'it has'} beaten a low-cost index fund after fees.`});
   const cash=S.by.cash/t*100;
@@ -305,7 +311,7 @@ function render(){
   const s=S.sc.find(x=>x.id===sel);
   $('dTitle').textContent=`${s.n}: ${short(s.d)} (${pct(s.p)})`;
   $('dDesc').textContent=s.desc;
-  $('dCls').innerHTML='<div class="small">Type</div><div class="small">You hold</div><div class="small">Change</div>'+Object.keys(C).filter(k=>S.by[k]>0).map(k=>{const ch=S.by[k]*s.s[k]/100;return `<div>${C[k][0]} (${pct(s.s[k])})</div><div>${money(S.by[k])}</div><div class="${ch<0?'neg':ch>0?'pos':''}">${short(ch)}</div>`}).join('');
+  $('dCls').innerHTML='<div class="small">Type</div><div class="small">You hold</div><div class="small">Change</div>'+Object.keys(C).filter(k=>S.by[k]>0).map(k=>{const ch=S.by[k]*shk(s,k)/100;return `<div>${C[k][0]} (${pct(shk(s,k))})</div><div>${money(S.by[k])}</div><div class="${ch<0?'neg':ch>0?'pos':''}">${short(ch)}</div>`}).join('');
   $('allocBar').innerHTML=Object.keys(C).filter(k=>S.by[k]>0).map(k=>`<div title="${C[k][0]}" style="width:${S.by[k]/S.tot*100}%;background:${C[k][1]}"></div>`).join('');
   $('allocLegend').innerHTML=Object.keys(C).filter(k=>S.by[k]>0).map(k=>`<span><i style="background:${C[k][1]}"></i>${C[k][0]} ${(S.by[k]/S.tot*100).toFixed(0)}%</span>`).join('');
   renderPerf();
@@ -313,7 +319,7 @@ function render(){
 }
 
 function renderTable(){
-  $('sAge').value=st.age;$('sRet').value=st.retire;$('sFee').value=st.fee;$('sEmp').value=st.employer||'';$('tdName').value=st.tdName||'';
+  $('sAge').value=st.age;$('sRet').value=st.retire;$('sFee').value=st.fee;$('sEmp').value=st.employer||'';$('sCap').value=st.cap??10;$('tdName').value=st.tdName||'';
   renderSnaps();renderWatch();
   const opts=k=>Object.keys(C).map(c=>`<option value="${c}"${c===k?' selected':''}>${C[c][0]}</option>`).join('');
   $('hbody').innerHTML=st.holdings.map(h=>`<tr data-id="${esc(h.id)}"><td><input data-f="name" value="${esc(h.name)}" aria-label="Holding name"></td><td><select data-f="cls" aria-label="Type">${opts(h.cls)}</select></td><td class="num"><input data-f="value" type="number" min="0" step="100" inputmode="decimal" value="${esc(h.value)}" aria-label="Value"></td><td class="num"><input data-f="er" type="number" min="0" max="5" step="0.01" inputmode="decimal" value="${esc(h.er)}" aria-label="Expense ratio"></td><td><button type="button" class="b ghost" data-del="1" aria-label="Remove ${esc(h.name)}">Remove</button></td></tr>`).join('')||'<tr><td colspan="5" class="small">No holdings yet. Click “Add holding”.</td></tr>';
@@ -324,7 +330,7 @@ async function save(){
   if(!db||!uid||!loaded){$('saveMsg').textContent=db===null&&loaded?'Not saved: sign in to keep your holdings.':'';return}
   if(saving){pending=true;return}
   saving=true;$('saveMsg').textContent='Saving…';
-  try{await db.collection('data/users/'+uid).doc('portfolio').set({age:num(st.age),retire:num(st.retire),fee:num(st.fee),sample:false,employer:tick(st.employer),
+  try{await db.collection('data/users/'+uid).doc('portfolio').set({age:num(st.age),retire:num(st.retire),fee:num(st.fee),sample:false,employer:tick(st.employer),cap:num(st.cap??10),
     snaps:st.snaps.map(s=>({id:s.id,date:String(s.date).slice(0,10),value:num(s.value),added:num(s.added),sp:num(s.sp),td:num(s.td)})),tdName:String(st.tdName||'').slice(0,60),
     watch:st.watch.map(w=>({id:w.id,ticker:tick(w.ticker),note:String(w.note).slice(0,300),target:num(w.target)})),holdings:st.holdings.map(h=>({id:h.id,name:String(h.name).slice(0,120),cls:h.cls,value:num(h.value),er:num(h.er)}))});$('saveMsg').textContent='Saved'}
   catch(e){$('saveMsg').textContent='Could not save. Your changes stay on screen.'}
@@ -337,11 +343,11 @@ $('hbody').addEventListener('input',e=>{const tr=e.target.closest('tr'),f=e.targ
 $('hbody').addEventListener('click',e=>{if(!e.target.dataset.del)return;const id=e.target.closest('tr').dataset.id;st.holdings=st.holdings.filter(h=>h.id!==id);renderTable();changed()});
 $('addBtn').addEventListener('click',()=>{st.holdings.push({id:'h'+Date.now().toString(36),name:'New holding',cls:'us',value:0,er:0});renderTable();changed();const ins=$('hbody').querySelectorAll('tr:last-child input');if(ins[0]){ins[0].focus();ins[0].select()}});
 $('clearBtn').addEventListener('click',()=>{st.holdings=[];renderTable();changed()});
-for(const [id,k] of [['sAge','age'],['sRet','retire'],['sFee','fee']])$(id).addEventListener('input',e=>{st[k]=num(e.target.value);saveSoon()});
+for(const [id,k] of [['sAge','age'],['sRet','retire'],['sFee','fee'],['sCap','cap']])$(id).addEventListener('input',e=>{st[k]=num(e.target.value);saveSoon()});
 $('sEmp').addEventListener('input',e=>{st.employer=tick(e.target.value);saveSoon()});
 $('tdName').addEventListener('input',e=>{st.tdName=e.target.value;saveSoon()});
 
-$('shockTable').innerHTML='<tr><th>Scenario</th>'+Object.keys(C).map(k=>`<th style="text-align:right">${C[k][0]}</th>`).join('')+'</tr>'+SC.map(s=>`<tr><td>${s.n}</td>`+Object.keys(C).map(k=>`<td style="text-align:right">${pct(s.s[k])}</td>`).join('')+'</tr>').join('');
+$('shockTable').innerHTML='<tr><th>Scenario</th>'+Object.keys(C).map(k=>`<th style="text-align:right">${C[k][0]}</th>`).join('')+'</tr>'+SC.map(s=>`<tr><td>${s.n}</td>`+Object.keys(C).map(k=>`<td style="text-align:right">${pct(shk(s,k))}</td>`).join('')+'</tr>').join('');
 
 function showAI(text,out=$('aiOut')){
   out.textContent='';
@@ -534,7 +540,7 @@ renderTable();render();
     if(!db||!uid){loaded=true;clearTimeout(timer);$('status').textContent='Showing a sample portfolio. Sign in to save your own holdings.';return}
     const snap=await db.collection('data/users/'+uid).doc('portfolio').get();
     clearTimeout(timer);
-    if(snap.exists){const d=snap.data();st={sample:false,age:d.age??57,retire:d.retire??65,fee:d.fee??1,employer:d.employer||'',tdName:d.tdName||'',snaps:(d.snaps||[]).map(s=>({...s})),watch:(d.watch||[]).map(w=>({...w})),holdings:(d.holdings||[]).map(h=>({...h,cls:C[h.cls]?h.cls:'us'}))};$('status').textContent='Your saved portfolio. Only you can see these numbers.';renderTable();render()}
+    if(snap.exists){const d=snap.data();st={sample:false,age:d.age??57,retire:d.retire??65,fee:d.fee??1,employer:d.employer||'',cap:d.cap??10,tdName:d.tdName||'',snaps:(d.snaps||[]).map(s=>({...s})),watch:(d.watch||[]).map(w=>({...w})),holdings:(d.holdings||[]).map(h=>({...h,cls:C[h.cls]?h.cls:'us'}))};$('status').textContent='Your saved portfolio. Only you can see these numbers.';renderTable();render()}
     else $('status').textContent='Showing a sample portfolio. Edit it or clear it to enter yours; it saves privately for you.';
     loaded=true;
   }catch(e){clearTimeout(timer);loaded=true;$('status').textContent='Showing a sample portfolio. Saved holdings could not load.'}
