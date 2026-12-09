@@ -81,6 +81,10 @@ textarea{font:16px/1.5 "Schibsted Grotesk",sans-serif;width:100%;min-height:150p
 .form label{display:grid;gap:4px;font-size:14px}
 .chkl{display:flex!important;align-items:center;gap:8px;min-height:44px}.chkl input{width:22px;min-height:22px}
 .caveat{background:var(--pk);padding:8px 12px;border-radius:4px;font-size:14px;margin:0 0 12px}
+.gapt{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--pk);white-space:nowrap}
+.cmpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:12px 0 20px}
+.swap{border:2px solid var(--line);border-radius:4px;padding:14px 16px}.swap b{display:block;margin-bottom:4px}
+tr.grp td{font-weight:800;background:var(--card);border-top:2px solid var(--ink)}
 @media(max-width:860px){.top,.detail{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.srow{grid-template-columns:minmax(0,1fr) 7.5em}.srow .track{grid-column:1/-1;grid-row:2}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-size:13px;color:var(--mute);padding-top:12px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.bar{transition:width .4s,left .4s}}
@@ -90,8 +94,8 @@ textarea{font:16px/1.5 "Schibsted Grotesk",sans-serif;width:100%;min-height:150p
   <p class="small" id="status">Loading your saved portfolio…</p>
   <h1 id="headline">Portfolio stress test</h1>
   <p id="sub">How your portfolio could hold up in different markets, and whether its mix and fees fit where you are.</p>
-  <span class="samp" id="sampleNote" hidden>Sample portfolio. Enter your own holdings in “Your holdings” below.</span>
-  <nav class="nav scroll" aria-label="Sections"><a href="#scenarios">Scenarios</a><a href="#health">Health check</a><a href="#perf">vs S&amp;P 500</a><a href="#research">Research desk</a><a href="#holdings">Holdings</a><a href="#questions">Advisor questions</a></nav>
+  <span class="samp" id="sampleNote" hidden>Sample portfolio, not yours: your saved holdings did not load here. Reload the page while signed in to Claude; if this stays, the status line above says why.</span>
+  <nav class="nav scroll" aria-label="Sections"><a href="#scenarios">Scenarios</a><a href="#health">Health check</a><a href="#perf">vs S&amp;P 500</a><a href="#research">Research desk</a><a href="#compare">Picks vs alternatives</a><a href="#holdings">Holdings</a><a href="#questions">Advisor questions</a></nav>
   <div class="top">
     <div class="kpis">
       <div class="kpi"><b id="kTotal">—</b><span>Total value</span></div>
@@ -186,6 +190,20 @@ textarea{font:16px/1.5 "Schibsted Grotesk",sans-serif;width:100%;min-height:150p
     <div class="row"><button class="b" id="addWatch" type="button">Add to watchlist</button></div>
     <div class="out" id="wOut" aria-live="polite"></div>
   </div>
+</div></section>
+
+<section class="band" id="compare"><div class="wrap">
+  <h2>Your picks vs recommended alternatives</h2>
+  <p>Each stock and fund you own, side by side with widely used low-cost alternatives that fill the gaps in your mix. Data as of December 9, 2026 (some fund figures November 25), from stockanalysis.com. Check current numbers before acting.</p>
+  <p class="caveat">For education only, not a buy or sell recommendation. Take these to your advisor or a fee-only fiduciary. Selling inside your IRA has no tax cost; selling in a taxable account can.</p>
+  <h3 style="font-size:19px;margin:18px 0 4px">Your mix vs a diversified mix of the same money</h3>
+  <p class="small" id="cmpLead"></p>
+  <div class="scroll"><table id="cmpSum"></table></div>
+  <h3 style="font-size:19px;margin:22px 0 4px">Swap ideas to discuss</h3>
+  <div class="cmpgrid" id="swaps"></div>
+  <h3 style="font-size:19px;margin:18px 0 4px">Side by side</h3>
+  <div class="scroll"><table class="stack" id="cmpTable"></table></div>
+  <p class="small" style="margin-top:10px">P/E: price to the last year of profit (lower is cheaper; 25+ means investors expect fast growth). Forward P/E uses next year’s expected profit. Yield: dividends per year. Beta: how much it swings vs the market (1 = same, 2 = twice as much, 0.3 = much calmer). 1-yr: total return for funds; for single stocks, the change in company value over 12 months (*). Fee: yearly expense ratio.</p>
 </div></section>
 
 <section class="band" id="holdings"><div class="wrap">
@@ -295,9 +313,63 @@ function checks(S){
   return out;
 }
 
+const R=[
+ ['VTI','Vanguard Total Stock Market','US market, 3,500 stocks','',21.33,16.73,1.12,1.02,8.63,0.03,1],
+ ['IVV','iShares Core S&P 500','500 largest US companies','',22.31,17.99,1.16,1.01,6.91,0.03,1],
+ ['TOPT','iShares Top 20 US Stocks','20 largest US companies','',22.79,17.26,0.39,1.12,1.11,0.20,1],
+ ['AAPL','Apple','Tech: devices, services','',39.43,37.60,0.31,1.07,24.9,0,0],
+ ['AMZN','Amazon','Tech: retail, cloud','',20.90,26.13,0,1.46,13.9,0,0],
+ ['GOOGL','Alphabet','Tech: search, ads, cloud','',14.88,20.71,0.31,1.20,-9.8,0,0],
+ ['MSFT','Microsoft','Tech: software, cloud','',24.90,22.96,0.82,1.06,-1.4,0,0],
+ ['AVGO','Broadcom','Tech: chips, software','',39.38,17.77,0.84,1.50,-20.1,0,0],
+ ['NVDA','NVIDIA','Tech: AI chips','',14.26,9.20,0.75,2.32,-27.7,0,0],
+ ['TSLA','Tesla','Electric cars, energy','',400.69,171.49,0,1.71,-4.7,0,0],
+ ['VXUS','Vanguard Total International','8,900 non-US stocks','No international',14.67,11.45,2.49,0.80,9.66,0.05,1],
+ ['BND','Vanguard Total Bond Market','US government and company bonds','No bonds',null,null,4.12,0.26,-0.05,0.03,1],
+ ['SCHD','Schwab US Dividend Equity','100 steady dividend payers','Low income, high swings',18.26,14.74,2.95,0.68,32.96,0.06,1],
+ ['VTV','Vanguard Value','300 lower-priced large companies','Growth-heavy',17.82,13.47,1.88,0.75,21.85,0.03,1],
+ ['VTTHX','Vanguard Target Retirement 2035','One fund, rebalances for you','Simplicity',null,null,2.34,0.69,6.25,0.08,1],
+ ['JNJ','Johnson & Johnson','Healthcare','No healthcare',40.68,26.10,2.00,0.20,32.5,0,0],
+ ['PG','Procter & Gamble','Household staples','No staples',26.40,24.73,2.49,0.33,17.9,0,0],
+ ['JPM','JPMorgan Chase','Banking','No financials',13.02,12.42,2.13,1.03,-4.0,0,0],
+ ['BRK.B','Berkshire Hathaway','Insurance, rail, energy','Few calm businesses',16.07,25.41,0,0.57,12.6,0,0]];
+const RM=Object.fromEntries(R.map(r=>[r[0],r]));
+const MIX=[['VTI',45],['VXUS',20],['SCHD',15],['BND',20]];
+function owned(t){const re=new RegExp('\\b'+t.replace('.','\\.')+'\\b','i');return st.holdings.filter(h=>re.test(String(h.name))).reduce((a,h)=>a+num(h.value),0)}
+function blend(ws){const tw=ws.reduce((a,x)=>a+x[1],0)||1,g=i=>ws.reduce((a,[t,w])=>a+w*(RM[t][i]??0),0)/tw;
+ const pw=ws.filter(([t])=>RM[t][4]),pe=pw.length?pw.reduce((a,x)=>a+x[1],0)/pw.reduce((a,[t,w])=>a+w/RM[t][4],0):null;
+ return{pe,y:g(6),b:g(7),r:g(8),er:g(9)}}
+function renderCmp(){
+ const f=(v,d=1,u='')=>v==null?'–':v.toFixed(d)+u;
+ const mine=R.filter(r=>!r[3]).map(r=>[r[0],owned(r[0])]).filter(x=>x[1]>0),tot=mine.reduce((a,x)=>a+x[1],0);
+ const tech=mine.filter(([t])=>!RM[t][10]).reduce((a,x)=>a+x[1],0);
+ if(!tot){$('cmpLead').textContent='Add holdings with their ticker in the name, such as “Apple (AAPL)”, to compare them.';$('cmpSum').innerHTML='';$('swaps').innerHTML='';}
+ else{
+ const A=blend(mine),B=blend(MIX);
+ $('cmpLead').textContent=`Your ${money(tot)} in the stocks and ETFs listed below, compared with the same money split ${MIX.map(([t,w])=>w+'% '+t).join(', ')}. ${money(tech)} (${(tech/tot*100).toFixed(0)}%) of it is in 7 individual tech-led stocks.`;
+ const rows=[['Dividend income per year',money(tot*A.y/100)+` (${f(A.y,2,'%')})`,money(tot*B.y/100)+` (${f(B.y,2,'%')})`,B.y>A.y],
+  ['Swings vs the market (beta)',f(A.b,2),f(B.b,2),B.b<A.b],
+  ['Price to profit (P/E, stock part)',f(A.pe),f(B.pe),B.pe<A.pe],
+  ['Last 12 months',f(A.r,1,'%'),f(B.r,1,'%'),B.r>A.r],
+  ['Fund fees per year',money(tot*A.er/100),money(tot*B.er/100),B.er<A.er],
+  ['Countries','US only','US + international',true],['Bonds as a cushion','None','20%',true]];
+ $('cmpSum').innerHTML='<thead><tr><th>Measure</th><th style="text-align:right">Your picks</th><th style="text-align:right">Diversified mix</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="val">${r[1]}</td><td class="val">${r[2]}</td></tr>`).join('')+'</tbody>';
+ const T=t=>money(owned(t)),sw=[];
+ if(owned('TOPT'))sw.push(['TOPT → IVV or VTI',`TOPT (${T('TOPT')}) holds the same 20 giant companies you already own one by one. It charges 0.20% vs 0.03% and returned 1.1% over the year vs 6.9% for IVV. Folding it in cuts overlap and fees.`]);
+ sw.push(['Add international: VXUS',`Everything you own is in US companies. VXUS spreads money over 8,900 non-US stocks at a P/E of 14.7 vs 22 for the S&P 500, with a 2.5% dividend. Most target-date funds hold 30–40% of their stocks outside the US.`]);
+ if(owned('TSLA'))sw.push(['Tesla → SCHD or VTV',`Tesla (${T('TSLA')}) trades at 401 times last year’s profit, and profit fell 37%. SCHD and VTV hold steady dividend payers at P/E 18 and returned 33% and 22% over the year with about half the market’s swings.`]);
+ if(owned('NVDA')||owned('AVGO'))sw.push(['Size the chip stocks, don’t just sell them',`NVIDIA and Broadcom fell 28% and 20% in value this year, and both now look cheaper on next year’s profit (forward P/E 9 and 18). The question for your advisor is how much of your money rides on AI chips, not whether they are good companies.`]);
+ sw.push(['Add a bond cushion: BND',`You are 57 with eight years to retirement and no bonds in the IRA. BND pays 4.1% and swings a quarter as much as stocks. Your annuity already protects ${money(stats().by.idx||0)} from losses, so the question is how much of the IRA itself should be steadier.`]);
+ sw.push(['Fill missing sectors: JNJ, PG, JPM, BRK.B',`Your individual stocks are all tech or tech-adjacent. Healthcare (JNJ), staples (PG), banking (JPM) and Berkshire swing far less (beta 0.2–1.0). VTV holds all four in one fund for 0.03%.`]);
+ sw.push(['Simplest option: one target-date fund',`A 2035 target-date fund such as VTTHX holds US and international stocks and bonds, shifts safer every year and costs 0.08%. It is the benchmark the page tracks in “vs S&P 500”.`]);
+ $('swaps').innerHTML=sw.map(([h,d])=>`<div class="swap"><b>${esc(h)}</b><span class="small">${esc(d)}</span></div>`).join('');}
+ const row=r=>{const o=owned(r[0]);return `<tr><td><b>${r[0]}</b></td><td>${esc(r[1])}<div class="small">${esc(r[2])}</div></td><td>${r[3]?`<span class="gapt">${esc(r[3])}</span>`:''}</td><td class="val">${o?money(o):'–'}</td><td class="val">${f(r[4])}</td><td class="val">${f(r[5])}</td><td class="val">${f(r[6],2,'%')}</td><td class="val">${f(r[7],2)}</td><td class="val ${r[8]<0?'neg':'pos'}">${f(r[8],1,'%')}${r[10]?'':'*'}</td><td class="val">${r[10]?f(r[9],2,'%'):'–'}</td></tr>`};
+ $('cmpTable').innerHTML='<thead><tr><th>Ticker</th><th>Name</th><th>Fills gap</th><th style="text-align:right">You own</th><th style="text-align:right">P/E</th><th style="text-align:right">Fwd P/E</th><th style="text-align:right">Yield</th><th style="text-align:right">Beta</th><th style="text-align:right">1-yr</th><th style="text-align:right">Fee</th></tr></thead><tbody><tr class="grp"><td colspan="10">What you hold</td></tr>'+R.filter(r=>!r[3]).map(row).join('')+'<tr class="grp"><td colspan="10">Alternatives that fill gaps</td></tr>'+R.filter(r=>r[3]).map(row).join('')+'</tbody>';
+}
+
 function render(){
   const S=stats();
-  $('sampleNote').hidden=!st.sample;
+  $('sampleNote').hidden=!st.sample||!loaded;
   $('kTotal').textContent=money(S.tot);
   $('kEq').textContent=S.eqP.toFixed(0)+'%';
   $('kEqL').textContent=`In stocks · ${(100-S.eqP).toFixed(0)}% bonds, cash & other`;
@@ -314,7 +386,7 @@ function render(){
   $('dCls').innerHTML='<div class="small">Type</div><div class="small">You hold</div><div class="small">Change</div>'+Object.keys(C).filter(k=>S.by[k]>0).map(k=>{const ch=S.by[k]*shk(s,k)/100;return `<div>${C[k][0]} (${pct(shk(s,k))})</div><div>${money(S.by[k])}</div><div class="${ch<0?'neg':ch>0?'pos':''}">${short(ch)}</div>`}).join('');
   $('allocBar').innerHTML=Object.keys(C).filter(k=>S.by[k]>0).map(k=>`<div title="${C[k][0]}" style="width:${S.by[k]/S.tot*100}%;background:${C[k][1]}"></div>`).join('');
   $('allocLegend').innerHTML=Object.keys(C).filter(k=>S.by[k]>0).map(k=>`<span><i style="background:${C[k][1]}"></i>${C[k][0]} ${(S.by[k]/S.tot*100).toFixed(0)}%</span>`).join('');
-  renderPerf();
+  renderPerf();renderCmp();
   $('checks').innerHTML=checks(S).map(c=>`<div class="chk ${c.l}"><div><span class="pill">${c.l==='ok'?'OK':c.l==='watch'?'Watch':'Act'}</span><b>${esc(c.t)}</b></div><p class="small" style="margin:6px 0 0">${esc(c.d)}</p></div>`).join('');
 }
 
@@ -533,17 +605,17 @@ $('addWatch').addEventListener('click',()=>{st.watch.push({id:'w'+Date.now().toS
 renderTable();render();
 
 (async()=>{
-  const timer=setTimeout(()=>{if(!loaded){loaded=true;$('status').textContent='Showing a sample portfolio. Saved holdings did not load.'}},10000);
+  const timer=setTimeout(()=>{if(!loaded){$('status').textContent='Still loading your saved portfolio… The numbers below are a sample until it arrives.'}},10000);
   try{
     db=await claude.use('db');const user=db&&await claude.use('user');
     uid=user?await user.id():null;
-    if(!db||!uid){loaded=true;clearTimeout(timer);$('status').textContent='Showing a sample portfolio. Sign in to save your own holdings.';return}
+    if(!db||!uid){loaded=true;clearTimeout(timer);$('status').textContent='Showing a sample portfolio: this view has no access to your saved data. Open the page from Claude while signed in.';render();return}
     const snap=await db.collection('data/users/'+uid).doc('portfolio').get();
     clearTimeout(timer);
     if(snap.exists){const d=snap.data();st={sample:false,age:d.age??57,retire:d.retire??65,fee:d.fee??1,employer:d.employer||'',cap:d.cap??10,tdName:d.tdName||'',snaps:(d.snaps||[]).map(s=>({...s})),watch:(d.watch||[]).map(w=>({...w})),holdings:(d.holdings||[]).map(h=>({...h,cls:C[h.cls]?h.cls:'us'}))};$('status').textContent='Your saved portfolio. Only you can see these numbers.';renderTable();render()}
     else $('status').textContent='Showing a sample portfolio. Edit it or clear it to enter yours; it saves privately for you.';
-    loaded=true;
-  }catch(e){clearTimeout(timer);loaded=true;$('status').textContent='Showing a sample portfolio. Saved holdings could not load.'}
+    loaded=true;render();
+  }catch(e){clearTimeout(timer);loaded=true;$('status').textContent='Showing a sample portfolio. Saved holdings could not load ('+String(e&&e.message||e).slice(0,80)+'). Reload to try again.';render()}
 })();
 (async()=>{try{sample=await claude.use('sample')}catch(e){sample=null}if(sample)renderWatch();if(!sample){$('askBtn').hidden=true;document.querySelectorAll('.aiBtn').forEach(b=>{b.hidden=true;const n=document.createElement('p');n.className='small';n.textContent='Claude is not available in this view.';b.after(n)});$('aiIntro').textContent='Recommendations from Claude are not available in this view. The checks and questions on this page still apply.'}})();
 }
