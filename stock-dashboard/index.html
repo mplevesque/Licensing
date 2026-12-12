@@ -164,6 +164,10 @@ tr.grp td{font-weight:800;background:var(--card);border-top:2px solid var(--ink)
   <h3 style="font-size:19px;margin:22px 0 4px">What each lever does</h3>
   <p class="small">The chance your savings last to 95 if you change one thing at a time.</p>
   <div class="scroll"><table id="rLevers" style="max-width:760px"></table></div>
+  <h3 style="font-size:19px;margin:22px 0 4px">What if AI stocks fall?</h3>
+  <p id="aiLead"></p>
+  <div class="scroll"><table id="aiTable" style="max-width:760px"></table></div>
+  <p class="caveat">AI share is an estimate: 100% of AI and big-tech stocks (Apple, Amazon, Alphabet, Microsoft, Broadcom, Nvidia, Tesla and similar), about 75% of TOPT, 38% of S&amp;P 500 funds, 35% of total-market funds and 25% of the 401(k). Other stocks are assumed to fall a third as much. The annuity can’t lose value. The drop happens now, before the 2,000 paths start. Illustration only.</p>
 </div></section>
 
 <section class="band" style="background:var(--card)" id="research"><div class="wrap">
@@ -386,9 +390,12 @@ function renderCmp(){
  $('cmpTable').innerHTML='<thead><tr><th>Ticker</th><th>Name</th><th>Fills gap</th><th style="text-align:right">You own</th><th style="text-align:right">P/E</th><th style="text-align:right">Fwd P/E</th><th style="text-align:right">Yield</th><th style="text-align:right">Beta</th><th style="text-align:right">1-yr</th><th style="text-align:right">Fee</th></tr></thead><tbody><tr class="grp"><td colspan="10">What you hold</td></tr>'+R.filter(r=>!r[3]).map(row).join('')+'<tr class="grp"><td colspan="10">Alternatives that fill gaps</td></tr>'+R.filter(r=>r[3]).map(row).join('')+'</tbody>';
 }
 
+const AIX=[[/NVDA|AVGO|AMD\b|MSFT|GOOGL?|AMZN|AAPL|META|TSLA|TSM|VRT|Nvidia|Broadcom|Microsoft|Alphabet|Amazon|Apple|Tesla/i,1],[/TOPT|Top 20/i,.75],[/IVV|VOO|SPY|S&P 500/i,.38],[/VTI|Total Stock/i,.35],[/401\(k\)/i,.25]];
+function aiShare(h){if(['idx','bond','cash','gold'].includes(h.cls))return 0;for(const[re,v]of AIX)if(re.test(h.name))return v;return 0}
+function aiDrop(x){let ai=0,oth=0;st.holdings.forEach(h=>{if(['idx','bond','cash','gold'].includes(h.cls))return;const v=num(h.value),a=v*aiShare(h);ai+=a;oth+=v-a});return{ai,oth,hit:ai*x+oth*x/3}}
 const PLAN={spend:60000,ss:24000,other:0,add:22000,ret:7,mine:false};
 function sim(o){
-  const S=stats(),A0=S.by.idx||0,G0=S.tot-A0,single=S.by.single||0;
+  const S=stats(),A0=S.by.idx||0,G0=Math.max(0,S.tot-A0-(o.hit||0)),single=S.by.single||0;
   const fee=G0>0?Math.max(0,S.costYr)/G0:0,mu=num(o.ret)/100,sd=o.sd??(0.15+0.10*(G0?single/G0:0));
   const age=num(st.age),ra=num(o.retAge),cap=num(st.cap??10)/100,need0=Math.max(0,num(o.spend)-num(o.ss)-num(o.other));
   let seed=12345;const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -410,6 +417,9 @@ function renderRetire(){
   $('rTable').innerHTML=`<thead><tr><th>Savings at ${ra}</th><th style="text-align:right">Amount</th><th style="text-align:right">4% a year pays</th></tr></thead><tbody>`+[['Bad markets (1 in 10 paths worse)',R.lo],['Typical markets',R.mid],['Good markets (1 in 10 paths better)',R.hi]].map(([l,v])=>`<tr><td>${l}</td><td class="val">${money(v)}</td><td class="val">${money(v*.04)}/yr</td></tr>`).join('')+'</tbody>';
   const L=[['Your plan as entered',base],[`Retire at ${ra+1} instead`,{...base,retAge:ra+1}],[`Retire at ${ra+2} instead`,{...base,retAge:ra+2}],['Add $5,000 more a year to the 401(k)',{...base,add:num(P.add)+5000}],['Spend 10% less',{...base,spend:num(P.spend)*.9}],['Diversify: individual stocks down to index funds',{...base,sd:0.15}],['No advisory fee (cheap index funds)',{...base,fee:0.0005}],[`Retire at ${ra-1} instead`,{...base,retAge:ra-1}]];
   $('rLevers').innerHTML='<thead><tr><th>Change</th><th style="text-align:right">Chance savings last</th><th style="text-align:right">vs your plan</th></tr></thead><tbody>'+L.map(([l,o],i)=>{const p=i?sim(o).p:R.p,d=p-R.p;return `<tr><td>${esc(l)}</td><td class="val">${Math.round(p)}%</td><td class="val ${d>0.5?'pos':d<-0.5?'neg':''}">${i?(d>0?'+':d<0?'−':'')+Math.abs(Math.round(d))+' pts':''}</td></tr>`}).join('')+'</tbody>';
+  const D0=aiDrop(0),tot=stats().tot;
+  $('aiLead').textContent=`About ${money(D0.ai)} of your ${money(D0.ai+D0.oth)} in stocks rides on AI and big tech (${D0.ai+D0.oth?Math.round(D0.ai/(D0.ai+D0.oth)*100):0}%). Here is what a fall would cost now, and what it does to your odds of retiring at ${ra}.`;
+  $('aiTable').innerHTML='<thead><tr><th>If AI stocks fall</th><th style="text-align:right">You lose</th><th style="text-align:right">Total left</th><th style="text-align:right">Chance savings last</th><th style="text-align:right">vs today</th></tr></thead><tbody>'+[['No drop (today)',0],['20% (a correction)',.2],['30% (significant correction)',.3],['50% (bubble bursts)',.5]].map(([l,x],i)=>{const d=aiDrop(x),p=i?sim({...base,hit:d.hit}).p:R.p,dp=p-R.p;return `<tr><td>${l}</td><td class="val ${d.hit?'neg':''}">${d.hit?'−'+money(d.hit):'–'}</td><td class="val">${money(tot-d.hit)}</td><td class="val">${Math.round(p)}%</td><td class="val ${dp<-0.5?'neg':''}">${i?(dp<0?'−':'')+Math.abs(Math.round(dp))+' pts':''}</td></tr>`}).join('')+'</tbody>';
 }
 function renderPlanInputs(){const P=st.plan||(st.plan={...PLAN});$('pSpend').value=P.spend;$('pSS').value=P.ss;$('pOther').value=P.other;$('pAdd').value=P.add;$('pRet').value=P.ret}
 
